@@ -1,8 +1,8 @@
-
 <!doctype html>
 <html lang="th">
 <head>
   <meta charset="utf-8">
+  <meta name="gas-admin-url" content="">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="สถานการณ์สุขภาพอำเภอแม่สะเรียงย้อนหลัง 5 ปีงบประมาณ พ.ศ. 2565–2569">
   <title>สถานการณ์สุขภาพอำเภอแม่สะเรียง ปี 2565 - 2569</title>
@@ -60,13 +60,8 @@
     <h2 id="adminTitle">นำเข้า Excel สำหรับแอดมิน</h2>
     <p id="adminStatus" role="status">กำลังตรวจสิทธิ์นำเข้าไฟล์</p>
     <div class="actions">
-      <a class="btn btn-soft" id="openLocalAdmin" href="http://localhost:8788/#adminPanel" hidden>เปิดหน้าลงชื่อเข้าใช้ Google</a>
-      <div id="googleSignIn"></div>
-      <button class="btn btn-light" id="adminRetry" type="button" hidden>เริ่มลงชื่อเข้าใช้อีกครั้ง</button>
-      <button class="btn btn-soft" id="adminImport" type="button" hidden><i class="fa-solid fa-file-import" aria-hidden="true"></i> เลือกไฟล์ Excel</button>
-      <button class="btn btn-soft" id="adminLogout" type="button" hidden>ออกจากระบบ</button>
+      <a class="btn btn-soft" id="openAdminPortal" rel="noopener" hidden>เปิดศูนย์จัดการนำเข้า Excel</a>
     </div>
-    <input id="fileInput" type="file" accept=".xlsx,.xls" hidden>
   </section>
   <div class="load" id="loadPanel"><div class="progress"><span id="progressBar"></span></div><div class="load-text" id="loadText">กำลังเชื่อมต่อฐานข้อมูล…</div></div>
   <div class="alert" id="errorAlert" hidden></div>
@@ -866,164 +861,39 @@ function switchView(view) {
 }
 function handleLoad(err){progress(100,"โหลดข้อมูลไม่สำเร็จ");errorMsg(err.message+' กรุณาตรวจการเชื่อมต่อและสิทธิ์อ่าน Google Sheets');el("#dataState").innerHTML='<i class="fa-solid fa-triangle-exclamation"></i> รอไฟล์สรุป';state.loaded=true;state.source='';state.facts=[];state.metrics=[];state.sources=[];state.strategic=[];setupFilters();switchSection(state.nav);setTimeout(function(){el("#loadPanel").hidden=true},800)}
 
-/* ADMIN EXCEL IMPORT */
-var admin = {email:"",maxBytes:0,initialized:false,opening:false,upload:null};
-
-function adminMessage(text) {
-  el("#adminStatus").textContent = text;
-}
-
-async function adminRequest(action, options) {
-  var response = await fetch("/api/admin/" + action, {credentials:"same-origin",cache:"no-store",...options});
-  if (!response.headers.get("Content-Type")?.includes("application/json")) {
-    throw new Error("กรุณาเปิด Dashboard ผ่านเซิร์ฟเวอร์ที่ตั้งค่าการนำเข้า Excel");
-  }
-  var result = await response.json();
-  if (!response.ok) {
-    var error = new Error(result.error || "ดำเนินการไม่สำเร็จ");
-    error.status = response.status;
-    throw error;
-  }
-  return result;
-}
-
-function showAdminSession(email) {
-  admin.email = email || "";
-  el("#adminImport").hidden = !admin.email;
-  el("#adminLogout").hidden = !admin.email;
-  el("#googleSignIn").hidden = Boolean(admin.email) || !el("#adminRetry").hidden;
-  if (admin.email) {
-    el("#adminRetry").hidden = true;
-    adminMessage("ลงชื่อเข้าใช้เป็น " + admin.email + " · รองรับ .xlsx และ .xls สูงสุด 8 MB");
-  }
-}
-
-function loadGoogleSignIn() {
-  if (window.google?.accounts?.id) return Promise.resolve();
-  return new Promise(function(resolve, reject) {
-    var script = document.createElement("script");
-    script.src = "https://accounts.google.com/gsi/client";
-    script.async = true;
-    script.onload = resolve;
-    script.onerror = function() { reject(new Error("โหลดบริการลงชื่อเข้าใช้ของ Google ไม่สำเร็จ")); };
-    document.head.appendChild(script);
-  });
-}
-
-async function startAdminSignIn() {
-  if (admin.initialized) return;
-  await loadGoogleSignIn();
-  var challenge = await adminRequest("challenge", {method:"POST"});
-  window.google.accounts.id.initialize({
-    client_id:challenge.clientId,
-    nonce:challenge.nonce,
-    auto_select:false,
-    callback:async function(result) {
-      adminMessage("กำลังตรวจบัญชี Gmail…");
-      try {
-        var session = await adminRequest("login", {
-          method:"POST", headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({credential:result.credential})
-        });
-        showAdminSession(session.email);
-      } catch (error) {
-        el("#googleSignIn").hidden = true;
-        el("#adminRetry").hidden = false;
-        adminMessage(error.message);
-      }
-    }
-  });
-  window.google.accounts.id.renderButton(el("#googleSignIn"), {theme:"outline",size:"large",text:"signin_with"});
-  admin.initialized = true;
-  adminMessage("ลงชื่อเข้าใช้ด้วย Gmail ที่ได้รับสิทธิ์นำเข้า Excel");
-}
-
-async function toggleAdminPanel() {
+/* ADMIN PORTAL AND PRIVATE EXCEL PREVIEW */
+function toggleAdminPanel() {
   var panel = el("#adminPanel");
   panel.hidden = !panel.hidden;
   el("#adminToggle").setAttribute("aria-expanded", String(!panel.hidden));
-  if (panel.hidden || admin.opening) return;
-  if (location.protocol === "file:") {
-    el("#openLocalAdmin").hidden = false;
-    adminMessage("กดปุ่มด้านล่างเพื่อลงชื่อเข้าด้วย Gmail แอดมินและนำเข้า Excel");
-    return;
-  }
-  admin.opening = true;
-  try {
-    var session = await adminRequest("session");
-    admin.maxBytes = session.maxImportBytes;
-    showAdminSession(session.email);
-    if (!session.email && state.source.startsWith("Excel: ")) {
-      returnToGoogleData();
-      return;
-    }
-    if (!session.enabled) {
-      adminMessage("ยังไม่ได้ตั้งค่า Google Client ID และรายชื่อ Gmail แอดมินบนเซิร์ฟเวอร์");
-    } else if (!session.email) {
-      if (admin.initialized && el("#adminRetry").hidden) el("#googleSignIn").hidden = false;
-      await startAdminSignIn();
-    }
-  } catch (error) {
-    adminMessage(error.message);
-  } finally {
-    admin.opening = false;
-  }
+  if (panel.hidden) return;
+  var url = el('meta[name="gas-admin-url"]').content.trim();
+  var configured = /^https:\/\/script\.google\.com\/(?:a\/)?macros\/(?:[A-Za-z0-9.-]+\/)?s\/[A-Za-z0-9_-]+\/exec$/.test(url);
+  var link = el("#openAdminPortal");
+  link.hidden = !configured;
+  if (configured) link.href = url;
+  el("#adminStatus").textContent = configured
+    ? "ลงชื่อเข้าด้วยบัญชี Google ที่ได้รับสิทธิ์เพื่อเปิดหน้าจัดการไฟล์ Excel"
+    : "ยังไม่ได้ตั้งค่า Web App URL สำหรับหน้าแอดมิน";
 }
 
-function returnToGoogleData() {
-  if (state.source.startsWith("Excel: ")) location.reload();
-}
-
-async function importAdminExcel(file) {
-  if (!admin.email || admin.upload) return;
-  if (!/\.(xlsx|xls)$/i.test(file.name) || file.size > admin.maxBytes) {
-    adminMessage("กรุณาเลือกไฟล์ .xlsx หรือ .xls ขนาดไม่เกิน 8 MB");
-    return;
-  }
-  var upload = new AbortController();
-  admin.upload = upload;
-  el("#adminImport").disabled = true;
-  adminMessage("กำลังตรวจสิทธิ์และอ่านไฟล์ Excel…");
-  try {
-    var result = await adminRequest("import", {
-      method:"POST", headers:{"Content-Type":"application/octet-stream"}, body:file, signal:upload.signal
+function bindExcelPreview() {
+  el("#adminToggle").hidden = true;
+  el("#refreshBtn").hidden = true;
+  progress(15, "กำลังโหลดข้อมูลตัวอย่างจาก Excel…");
+  window.addEventListener("message", function(event) {
+    if (event.source !== parent || event.data?.type !== "maesariang-excel-preview") return;
+    var raw = {};
+    Object.keys(CONFIG.tabs).forEach(function(name) {
+      var rows = event.data.sheets?.[name];
+      if (Array.isArray(rows) && rows.length) raw[name] = rows;
     });
-    if (!upload.signal.aborted && admin.email) {
-      dataLoadId++;
-      clearError();
-      state.raw = result.sheets;
-      prepare("Excel: " + file.name);
-      adminMessage("นำเข้าไฟล์ " + file.name + " แล้ว ข้อมูลนี้แสดงเฉพาะในหน้านี้");
-    }
-  } catch (error) {
-    if (!upload.signal.aborted) {
-      if (error.status === 401) {
-        showAdminSession("");
-        el("#googleSignIn").hidden = true;
-        el("#adminRetry").hidden = false;
-        returnToGoogleData();
-      }
-      adminMessage(error.message);
-    }
-  } finally {
-    admin.upload = null;
-    el("#adminImport").disabled = false;
-  }
-}
-
-async function logoutAdmin() {
-  admin.upload?.abort();
-  try {
-    await adminRequest("logout", {method:"POST"});
-    window.google?.accounts?.id?.disableAutoSelect();
-    showAdminSession("");
-    el("#googleSignIn").hidden = true;
-    el("#adminRetry").hidden = false;
-    adminMessage("ออกจากระบบแอดมินแล้ว");
-    returnToGoogleData();
-  } catch (error) {
-    adminMessage(error.message);
-  }
+    if (!Object.keys(raw).length) return;
+    state.raw = raw;
+    clearError();
+    prepare("ตัวอย่าง Excel: " + event.data.fileName);
+  });
+  parent.postMessage({type:"maesariang-preview-ready"}, "*");
 }
 function bind(){
  el("#viewTabs").addEventListener("click",function(event) {
@@ -1067,10 +937,6 @@ function bind(){
  });
  el("#refreshBtn").addEventListener("click",function(){loadGoogle().catch(handleLoad)});
  el("#adminToggle").addEventListener("click",toggleAdminPanel);
- el("#adminRetry").addEventListener("click",function(){location.reload()});
- el("#adminLogout").addEventListener("click",logoutAdmin);
- el("#adminImport").addEventListener("click",function(){if(admin.email)el("#fileInput").click()});
- el("#fileInput").addEventListener("change",function(e){var file=e.target.files[0];if(file)importAdminExcel(file);e.target.value=""});
  el("#printBtn").addEventListener("click",function(){window.print()});
  el("#excelBtn").addEventListener("click",exportExcel);el("#tableExcelBtn").addEventListener("click",exportExcel);el("#csvBtn").addEventListener("click",exportCSV);el("#tableCsvBtn").addEventListener("click",exportCSV);
  el("#tableSearch").addEventListener("input",function(e){state.search=e.target.value;renderTable()});
@@ -1083,8 +949,8 @@ document.addEventListener("DOMContentLoaded", function() {
   setupFilters();
   switchSection(state.nav);
   bind();
-  if (location.protocol !== "file:" && location.hash === "#adminPanel") toggleAdminPanel();
-  loadGoogle().catch(handleLoad);
+  if (document.documentElement.hasAttribute("data-admin-preview") && parent !== window) bindExcelPreview();
+  else loadGoogle().catch(handleLoad);
 });
 </script>
 </body>

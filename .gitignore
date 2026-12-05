@@ -1,0 +1,7 @@
+/.env
+/node_modules/
+/outputs/
+/.clasp.json
+/apps-script/.clasp.json
+/apps-script/Dashboard.html
+/apps-script/VendorSheetJS.gs
