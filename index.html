@@ -1,8 +1,8 @@
-
 <!doctype html>
 <html lang="th">
 <head>
   <meta charset="utf-8">
+  <meta name="admin-portal" content="">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="สถานการณ์สุขภาพอำเภอแม่สะเรียงย้อนหลัง 5 ปีงบประมาณ พ.ศ. 2565–2569">
   <title>สถานการณ์สุขภาพอำเภอแม่สะเรียง ปี 2565 - 2569</title>
@@ -60,7 +60,7 @@
     <h2 id="adminTitle">นำเข้า Excel สำหรับแอดมิน</h2>
     <p id="adminStatus" role="status">กำลังตรวจสิทธิ์นำเข้าไฟล์</p>
     <div class="actions">
-      <a class="btn btn-soft" id="openLocalAdmin" href="http://localhost:8788/#adminPanel" hidden>เปิดหน้าลงชื่อเข้าใช้ Google</a>
+      <a class="btn btn-soft" id="openAdminPortal" href="http://localhost:8788/#adminPanel" hidden>เปิดหน้าลงชื่อเข้าใช้ Google</a>
       <div id="googleSignIn"></div>
       <button class="btn btn-light" id="adminRetry" type="button" hidden>เริ่มลงชื่อเข้าใช้อีกครั้ง</button>
       <button class="btn btn-soft" id="adminImport" type="button" hidden><i class="fa-solid fa-file-import" aria-hidden="true"></i> เลือกไฟล์ Excel</button>
@@ -943,8 +943,13 @@ async function toggleAdminPanel() {
   panel.hidden = !panel.hidden;
   el("#adminToggle").setAttribute("aria-expanded", String(!panel.hidden));
   if (panel.hidden || admin.opening) return;
-  if (location.protocol === "file:") {
-    el("#openLocalAdmin").hidden = false;
+  var portal = el('meta[name="admin-portal"]').content;
+  var portalUrl = URL.canParse(portal) ? new URL(portal) : null;
+  var hostedPortal = portalUrl?.protocol === "https:" && portalUrl.origin !== location.origin;
+  if (location.protocol === "file:" || hostedPortal) {
+    var link = el("#openAdminPortal");
+    if (hostedPortal && location.protocol !== "file:") link.href = portalUrl.href;
+    link.hidden = false;
     adminMessage("กดปุ่มด้านล่างเพื่อลงชื่อเข้าด้วย Gmail แอดมินและนำเข้า Excel");
     return;
   }
