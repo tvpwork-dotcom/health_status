@@ -59,6 +59,7 @@
     <h2 id="adminTitle">นำเข้า Excel สำหรับแอดมิน</h2>
     <p id="adminStatus" role="status">กำลังตรวจสิทธิ์นำเข้าไฟล์</p>
     <div class="actions">
+      <a class="btn btn-soft" id="openLocalAdmin" href="http://localhost:8788/#adminPanel" hidden>เปิดหน้าลงชื่อเข้าใช้ Google</a>
       <div id="googleSignIn"></div>
       <button class="btn btn-light" id="adminRetry" type="button" hidden>เริ่มลงชื่อเข้าใช้อีกครั้ง</button>
       <button class="btn btn-soft" id="adminImport" type="button" hidden><i class="fa-solid fa-file-import" aria-hidden="true"></i> เลือกไฟล์ Excel</button>
@@ -942,7 +943,8 @@ async function toggleAdminPanel() {
   el("#adminToggle").setAttribute("aria-expanded", String(!panel.hidden));
   if (panel.hidden || admin.opening) return;
   if (location.protocol === "file:") {
-    adminMessage("เปิดดู Dashboard ได้จากไฟล์นี้ การนำเข้า Excel ใช้ได้ผ่านเซิร์ฟเวอร์ Dashboard ที่ตั้งค่า Google Sign-In");
+    el("#openLocalAdmin").hidden = false;
+    adminMessage("กดปุ่มด้านล่างเพื่อลงชื่อเข้าด้วย Gmail แอดมินและนำเข้า Excel");
     return;
   }
   admin.opening = true;
@@ -1075,7 +1077,14 @@ function bind(){
  document.addEventListener("click",function(e){if(e.target.closest(".source-action"))openSource();var p=e.target.closest("[data-png]");if(p)exportPNG(p.dataset.png)});
  el("#closeModal").addEventListener("click",function(){el("#sourceModal").classList.remove("open")});el("#sourceModal").addEventListener("click",function(e){if(e.target.id==="sourceModal")e.currentTarget.classList.remove("open")});document.addEventListener("keydown",function(e){if(e.key==="Escape")el("#sourceModal").classList.remove("open")})
 }
-document.addEventListener("DOMContentLoaded",function(){if(typeof Chart!=="undefined"&&typeof ChartDataLabels!=="undefined")Chart.register(ChartDataLabels);setupFilters();switchSection(state.nav);bind();loadGoogle().catch(handleLoad)});
+document.addEventListener("DOMContentLoaded", function() {
+  if (typeof Chart !== "undefined" && typeof ChartDataLabels !== "undefined") Chart.register(ChartDataLabels);
+  setupFilters();
+  switchSection(state.nav);
+  bind();
+  if (location.protocol !== "file:" && location.hash === "#adminPanel") toggleAdminPanel();
+  loadGoogle().catch(handleLoad);
+});
 </script>
 </body>
 </html>
