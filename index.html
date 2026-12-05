@@ -1,0 +1,1081 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="สถานการณ์สุขภาพอำเภอแม่สะเรียงย้อนหลัง 5 ปีงบประมาณ พ.ศ. 2565–2569">
+  <title>สถานการณ์สุขภาพอำเภอแม่สะเรียง ปี 2565 - 2569</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root{--bg:#F0F4F8;--primary:#3B82F6;--secondary:#0EA5E9;--teal:#14B8A6;--dark:#1D4ED8;--green:#10B981;--orange:#F59E0B;--pink:#EC4899;--red:#EF4444;--ink:#0F172A;--muted:#64748B;--line:#E2E8F0;--shadow:0 8px 26px rgba(15,23,42,.08)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans Thai","Sarabun","TH Sarabun PSK",sans-serif}button,input,select{font:inherit}.app{width:min(1540px,100%);margin:auto;padding:18px}
+    .header{position:relative;overflow:hidden;padding:24px;border-radius:18px;color:#fff;background:linear-gradient(135deg,#1D4ED8 0%,#0EA5E9 58%,#14B8A6 100%);box-shadow:0 12px 32px rgba(29,78,216,.22)}.header:after{content:"";position:absolute;width:300px;height:300px;right:-80px;top:-170px;border-radius:50%;background:rgba(255,255,255,.1)}
+    .header-row,.toolbar,.section-head,.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.header-row{position:relative;z-index:1}.header h1{margin:0;font-size:clamp(1.45rem,2.7vw,2.2rem);font-weight:800}.header h2{margin:5px 0 0;font-size:1rem;font-weight:500;color:rgba(255,255,255,.94)}.meta,.actions,.header-actions{display:flex;flex-wrap:wrap;gap:8px}.meta{justify-content:flex-end}.pill,.status{display:inline-flex;align-items:center;gap:7px;border-radius:999px}.pill{padding:7px 11px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);font-size:.86rem}.toolbar{margin-top:14px;align-items:center;flex-wrap:wrap}
+    .btn{border:0;border-radius:10px;padding:9px 13px;cursor:pointer;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px}.btn:hover{transform:translateY(-1px)}.btn-light{background:#fff;color:var(--dark)}.btn-ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.32)}.btn-soft{background:#EFF6FF;color:var(--dark);border:1px solid #BFDBFE}.file-input{position:absolute;width:1px;height:1px;opacity:0}
+    .load{margin:14px 0 0;background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:14px 16px}.load[hidden]{display:none}.progress{height:8px;background:#E2E8F0;border-radius:99px;overflow:hidden}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--dark),var(--teal));transition:width .25s}.load-text{margin-top:8px;color:var(--muted);font-size:.9rem}.alert{margin-top:14px;padding:12px 14px;border-radius:12px;background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412}.alert[hidden]{display:none}
+    .nav-wrap{margin:14px 0;background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:9px;overflow-x:auto}.nav{display:flex;gap:7px;min-width:max-content}.nav-btn{border:0;border-radius:9px;background:#F8FAFC;color:#475569;padding:9px 12px;cursor:pointer;font-weight:700}.nav-btn.active{background:linear-gradient(135deg,var(--dark),var(--secondary));color:#fff}
+    .filters{background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:15px;margin-bottom:14px;border-top:4px solid var(--secondary)}.filter-grid{display:grid;grid-template-columns:repeat(6,minmax(145px,1fr));gap:10px}.field label{display:block;color:#475569;font-size:.86rem;font-weight:700;margin-bottom:5px}.field select,.field input{width:100%;border:1px solid #CBD5E1;background:#fff;border-radius:9px;padding:9px 34px 9px 10px;color:var(--ink)}.field select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#64748B 50%),linear-gradient(135deg,#64748B 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+    .section{display:none}.section.active{display:block}.section-head{align-items:center;margin-bottom:10px}.section-head h3,.card h3{margin:0;font-size:1.08rem}.section-head p{margin:2px 0 0;color:var(--muted)}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.kpi{background:#fff;border-radius:14px;padding:15px;box-shadow:var(--shadow);border-top:4px solid var(--primary);min-height:155px}.kpi:nth-child(4n+2){border-color:var(--teal)}.kpi:nth-child(4n+3){border-color:var(--orange)}.kpi:nth-child(4n){border-color:var(--pink)}.kpi-title{color:#475569;font-size:.9rem;font-weight:700;min-height:44px}.kpi-value{font-size:1.75rem;font-weight:800;margin:7px 0 1px}.kpi-unit,.kpi-meta{font-size:.82rem;color:var(--muted)}.kpi-change{margin-top:8px;font-size:.86rem;font-weight:700}.up{color:#047857}.down{color:#B91C1C}.context{color:#475569}
+    .grid-2{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:14px}.card{background:#fff;border-radius:14px;padding:15px;box-shadow:var(--shadow);border-top:4px solid var(--teal)}.card.blue{border-color:var(--primary)}.card.orange{border-color:var(--orange)}.card.pink{border-color:var(--pink)}.card-head{align-items:center;margin-bottom:10px}.card-sub{font-size:.84rem;color:var(--muted)}.chart-box{position:relative;height:330px}.source-btn{border:1px solid #CBD5E1;color:#475569;background:#fff;border-radius:8px;padding:6px 9px;font-size:.82rem;font-weight:700;cursor:pointer}.empty{height:100%;min-height:170px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);padding:24px;border:1px dashed #CBD5E1;border-radius:10px;background:#F8FAFC}
+    .insights{display:grid;gap:9px}.insight{border-left:4px solid var(--secondary);padding:10px 12px;background:#F8FAFC;border-radius:0 9px 9px 0}.insight.good{border-color:var(--green)}.insight.warn{border-color:var(--orange)}.insight.bad{border-color:var(--red)}.insight strong{display:block}.table-tools{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-bottom:9px}.table-tools input{border:1px solid #CBD5E1;border-radius:9px;padding:8px 10px;min-width:230px}
+    .table-wrap{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:10px}table{width:100%;border-collapse:separate;border-spacing:0;min-width:900px;font-size:.88rem}th,td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{position:sticky;top:0;z-index:2;background:#EAF2FF;color:#1E3A8A;text-align:left;white-space:nowrap}th:first-child,td:first-child{position:sticky;left:0;z-index:1;background:inherit}th:first-child{z-index:3;background:#EAF2FF}tbody tr:nth-child(even){background:#F8FAFC}tbody tr:nth-child(odd){background:#fff}tbody tr:hover{background:#EFF6FF}td.num{text-align:right}.status{padding:3px 8px;font-size:.76rem;font-weight:700}.verified{background:#D1FAE5;color:#065F46}.quality_check{background:#FEF3C7;color:#92400E}.not_collected,.not_in_rank{background:#F1F5F9;color:#475569}
+    .priority-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.priority{background:#fff;border:1px solid var(--line);border-left:5px solid var(--orange);border-radius:11px;padding:13px}.priority h4{margin:7px 0}.priority p{margin:4px 0;color:#475569}.quality-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.quality-item{padding:13px;background:#F8FAFC;border-radius:10px;text-align:center}.quality-item strong{font-size:1.4rem;display:block}
+    .modal{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.58);display:none;align-items:center;justify-content:center;padding:18px}.modal.open{display:flex}.modal-box{width:min(720px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:16px;padding:18px}.modal-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px}.modal-head h3{margin:0}.close{border:0;background:#F1F5F9;width:38px;height:38px;border-radius:50%;cursor:pointer}.source-grid{display:grid;grid-template-columns:160px 1fr;gap:8px 12px;margin-top:14px}.source-grid dt{font-weight:700;color:#475569}.source-grid dd{margin:0;overflow-wrap:anywhere}.footer{margin-top:14px;text-align:center;color:var(--muted);font-size:.84rem}
+    @media(max-width:1100px){.filter-grid{grid-template-columns:repeat(3,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}.priority-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:760px){.app{padding:10px}.header{padding:18px}.header-row,.toolbar,.section-head,.card-head{flex-direction:column}.meta{justify-content:flex-start}.filter-grid{grid-template-columns:1fr 1fr}.grid-2{grid-template-columns:1fr}.quality-grid{grid-template-columns:1fr 1fr}.chart-box{height:290px}.actions,.header-actions{width:100%}.actions .btn,.header-actions .btn{flex:1}.source-grid{grid-template-columns:1fr}}@media(max-width:450px){.filter-grid,.kpis,.priority-grid{grid-template-columns:1fr}.header h1{font-size:1.35rem}.table-tools input{min-width:100%}}@media print{body{background:#fff}.app{width:100%;padding:0}.header{box-shadow:none}.nav-wrap,.filters,.no-print,.source-btn{display:none!important}.section{display:block!important;break-before:page}.card,.kpi{box-shadow:none;border:1px solid #CBD5E1;break-inside:avoid}.table-wrap{max-height:none;overflow:visible}}
+    [hidden]{display:none!important}
+    .admin-panel{margin:14px 0;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+    .admin-panel h2{margin:0;font-size:1rem}.admin-panel p{margin:4px 0 10px;color:#475569;font-size:.9rem;overflow-wrap:anywhere}
+    .view-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 10px}
+    .view-tab{display:flex;align-items:center;gap:13px;min-width:0;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;color:var(--ink);cursor:pointer}
+    .view-tab strong,.view-tab small{display:block}.view-tab small{margin-top:2px;color:var(--muted)}
+    .view-icon{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:11px;background:#EFF6FF;color:var(--dark)}
+    .view-tab[aria-selected="true"]{border-color:var(--dark);background:#EFF6FF;box-shadow:inset 0 -3px var(--dark)}
+    .view-tab[aria-selected="true"] .view-icon{color:#fff;background:var(--dark)}
+    .view-tab:focus-visible,.nav-btn:focus-visible{outline:3px solid var(--secondary);outline-offset:2px}
+    .nav-wrap{margin:10px 0 14px}.nav-btn.active{background:#DBEAFE;color:#1E40AF}
+    .filter-grid{grid-template-columns:minmax(140px,.55fr) minmax(0,1fr) minmax(0,2fr)}
+    .filter-grid.trend-filters{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+    .chart-box.analysis-chart{height:clamp(300px,43vh,470px)}.chart-note{margin:12px 0 0;color:var(--muted);font-size:.87rem}.chart-insights{margin-top:12px}.chart-insights:empty{display:none}
+    @media(max-width:680px){.view-tabs{gap:8px}.view-tab{align-items:flex-start;gap:8px;padding:10px}.view-icon{width:29px;height:29px}.view-tab small{font-size:.75rem}.filter-grid,.filter-grid.trend-filters{grid-template-columns:minmax(0,1fr)}}
+    @media print{.section{break-before:auto}.section:not(.active){display:none!important}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="header-row">
+      <div><h1><i class="fa-solid fa-heart-pulse"></i> สถานการณ์สุขภาพอำเภอแม่สะเรียง ปี 2565 - 2569</h1><h2>จัดทำโดย งานยุทธศาสตร์ โรงพยาบาลแม่สะเรียง</h2></div>
+      <div class="meta"><span class="pill"><i class="fa-regular fa-calendar"></i> ย้อนหลัง 5 ปีงบประมาณ (2565–2569)</span><span class="pill" id="lastUpdated"><i class="fa-regular fa-clock"></i> ยังไม่ได้โหลดข้อมูล</span><span class="pill"><i class="fa-solid fa-database"></i> Google Sheets</span></div>
+    </div>
+    <div class="toolbar"><div class="pill" id="dataState"><i class="fa-solid fa-circle-info"></i> กำลังเตรียมข้อมูล</div><div class="header-actions no-print"><button class="btn btn-light" id="refreshBtn"><i class="fa-solid fa-rotate"></i> Refresh</button><button class="btn btn-ghost" id="adminToggle" type="button" aria-expanded="false" aria-controls="adminPanel"><i class="fa-solid fa-lock" aria-hidden="true"></i> นำเข้า Excel สำหรับแอดมิน</button><button class="btn btn-ghost" id="printBtn"><i class="fa-solid fa-print"></i> Print / PDF</button></div></div>
+  </header>
+  <section class="admin-panel no-print" id="adminPanel" aria-labelledby="adminTitle" hidden>
+    <h2 id="adminTitle">นำเข้า Excel สำหรับแอดมิน</h2>
+    <p id="adminStatus" role="status">กำลังตรวจสิทธิ์นำเข้าไฟล์</p>
+    <div class="actions">
+      <div id="googleSignIn"></div>
+      <button class="btn btn-light" id="adminRetry" type="button" hidden>เริ่มลงชื่อเข้าใช้อีกครั้ง</button>
+      <button class="btn btn-soft" id="adminImport" type="button" hidden><i class="fa-solid fa-file-import" aria-hidden="true"></i> เลือกไฟล์ Excel</button>
+      <button class="btn btn-soft" id="adminLogout" type="button" hidden>ออกจากระบบ</button>
+    </div>
+    <input id="fileInput" type="file" accept=".xlsx,.xls" hidden>
+  </section>
+  <div class="load" id="loadPanel"><div class="progress"><span id="progressBar"></span></div><div class="load-text" id="loadText">กำลังเชื่อมต่อฐานข้อมูล…</div></div>
+  <div class="alert" id="errorAlert" hidden></div>
+  <div class="view-tabs no-print" id="viewTabs" role="tablist" aria-label="รูปแบบการเปรียบเทียบ">
+    <button type="button" class="view-tab" id="areasTab" data-view="areas" role="tab" aria-selected="true" aria-controls="dashboardPanel">
+      <span class="view-icon" aria-hidden="true"><i class="fa-solid fa-chart-column"></i></span>
+      <span><strong>เทียบระดับพื้นที่</strong><small>เปรียบเทียบ 4 ระดับในปีเดียวกัน</small></span>
+    </button>
+    <button type="button" class="view-tab" id="trendTab" data-view="trend" role="tab" aria-selected="false" aria-controls="dashboardPanel" tabindex="-1">
+      <span class="view-icon" aria-hidden="true"><i class="fa-solid fa-chart-line"></i></span>
+      <span><strong>เทียบผลงานอำเภอแม่สะเรียง 5 ปี</strong><small>ตัวชี้วัดสุขภาพและข้อมูลจัดอันดับ</small></span>
+    </button>
+  </div>
+  <div id="dashboardPanel" role="tabpanel" aria-labelledby="areasTab">
+  <div class="nav-wrap no-print"><nav class="nav" id="nav" aria-label="เมนูของแท็บปัจจุบัน"></nav></div>
+  <section class="filters no-print" id="filters" aria-label="ตัวกรองข้อมูล">
+    <div class="filter-grid" id="filterGrid">
+      <div class="field" id="yearField"><label for="yearFilter">ปีงบประมาณ</label><select id="yearFilter"></select></div>
+      <div class="field"><label for="categoryFilter">หมวดสุขภาพ</label><select id="categoryFilter"></select></div>
+      <div class="field"><label for="metricFilter">ตัวชี้วัด</label><select id="metricFilter"></select></div>
+    </div>
+    <div class="actions" style="margin-top:10px"><button class="btn btn-soft" id="resetBtn"><i class="fa-solid fa-filter-circle-xmark"></i> Reset Filters</button><button class="btn btn-soft" id="excelBtn"><i class="fa-solid fa-file-excel"></i> Export Excel</button><button class="btn btn-soft" id="csvBtn"><i class="fa-solid fa-file-csv"></i> Export CSV</button></div>
+  </section>
+
+  <main>
+    <section class="section active" id="areasSection">
+      <article class="card ">
+        <div class="card-head">
+          <div><h3>เปรียบเทียบ 4 ระดับ</h3><div class="card-sub" id="compareScope">ประเทศ เขตสุขภาพที่ 1 จังหวัดแม่ฮ่องสอน และอำเภอแม่สะเรียง</div></div>
+          <div class="actions">
+            <button type="button" class="source-btn source-action"><i class="fa-solid fa-book-open" aria-hidden="true"></i> ดูแหล่งข้อมูล</button>
+            <button type="button" class="source-btn no-print" data-png="compareChart"><i class="fa-regular fa-image" aria-hidden="true"></i> PNG</button>
+          </div>
+        </div>
+        <div class="chart-box analysis-chart">
+          <canvas id="compareChart" role="img" aria-label="เปรียบเทียบ 4 ระดับ"></canvas>
+          <div class="empty" id="compareEmpty" hidden>ไม่มีข้อมูลที่ตรวจสอบแล้วสำหรับปีและตัวชี้วัดที่เลือก</div>
+        </div>
+        <p class="chart-note" id="compareNote" hidden></p>
+        <div class="insights chart-insights" id="compareInsights" aria-live="polite"></div>
+      </article>
+    </section>
+
+    <section class="section" id="trendSection">
+      <article class="card blue">
+        <div class="card-head">
+          <div><h3>แนวโน้มอำเภอแม่สะเรียง 5 ปี</h3><div class="card-sub" id="trendScope">ปีงบประมาณ 2565–2569</div></div>
+          <div class="actions">
+            <button type="button" class="source-btn source-action"><i class="fa-solid fa-book-open" aria-hidden="true"></i> ดูแหล่งข้อมูล</button>
+            <button type="button" class="source-btn no-print" data-png="trendChart"><i class="fa-regular fa-image" aria-hidden="true"></i> PNG</button>
+          </div>
+        </div>
+        <div class="chart-box analysis-chart">
+          <canvas id="trendChart" role="img" aria-label="แนวโน้มอำเภอแม่สะเรียง 5 ปี"></canvas>
+          <div class="empty" id="trendEmpty" hidden>ไม่มีข้อมูลที่ตรวจสอบแล้วของอำเภอแม่สะเรียงในช่วงนี้</div>
+        </div>
+        <p class="chart-note" id="trendNote" hidden></p>
+        <div class="insights chart-insights" id="trendInsights" aria-live="polite"></div>
+      </article>
+    </section>
+
+    <section class="section" id="gapSection"><article class="card orange"><div class="card-head"><div><h3>ส่วนต่างเทียบจังหวัดแม่ฮ่องสอน</h3><div class="card-sub">เทียบเฉพาะอัตราร้อยละที่ใช้ฐานเดียวกัน</div></div></div><div class="chart-box"><canvas id="gapChart" role="img" aria-label="กราฟส่วนต่างเมื่อเทียบจังหวัดแม่ฮ่องสอน"></canvas><div class="empty" id="gapEmpty" hidden>ไม่มีอัตราร้อยละที่เทียบตรงได้ระหว่างอำเภอแม่สะเรียงกับจังหวัดในปีและตัวชี้วัดที่เลือก</div></div></article></section>
+    <section class="section" id="insightsSection"><article class="card pink"><div class="card-head"><div><h3>ข้อสังเกตแนวโน้มอำเภอแม่สะเรียง</h3><div class="card-sub">ปีงบประมาณ 2565–2569</div></div></div><div class="insights" id="insightList"></div></article></section>
+
+    <section class="section" id="strategicSection"><div class="section-head"><div><h3>Strategic Needs</h3><p>ข้อมูลจากชีต STRATEGIC_NEEDS</p></div></div><div class="priority-grid" id="priorityGrid"></div></section>
+    <section class="section" id="qualitySection">
+      <div class="section-head"><div><h3>คุณภาพข้อมูลและแหล่งอ้างอิง</h3><p id="qualityScope">สถานะและที่มาของข้อมูลในแท็บนี้</p></div></div>
+      <article class="card"><div class="quality-grid" id="qualityGrid"></div></article>
+      <article class="card blue" style="margin-top:14px"><div class="card-head"><div><h3>รายงานอ้างอิง</h3><div class="card-sub" id="sourceWorksheet"></div></div></div><div class="table-wrap"><table id="sourceTable"><thead><tr><th>รหัส</th><th>ชื่อรายงาน/แหล่งข้อมูล</th><th>URL</th><th>วันที่ประมวลผล</th><th>หมายเหตุ</th></tr></thead><tbody></tbody></table></div></article>
+    </section>
+    <section class="section" id="dataSection">
+      <div class="section-head"><div><h3 id="dataTitle">ตารางเทียบพื้นที่</h3><p id="dataScope"></p></div></div>
+      <article class="card"><div class="table-tools"><input id="tableSearch" type="search" placeholder="ค้นหาตัวชี้วัดหรือพื้นที่…"><div class="actions no-print"><button class="btn btn-soft" id="tableExcelBtn">Excel</button><button class="btn btn-soft" id="tableCsvBtn">CSV</button></div></div><div class="table-wrap"><table id="dataTable"><thead><tr><th data-sort="year">ปี</th><th data-sort="metricName">ตัวชี้วัด</th><th data-sort="area">พื้นที่</th><th data-sort="value">ค่า</th><th>หน่วย</th><th>สถานะ</th><th>ตัวตั้ง</th><th>ตัวหาร</th><th>วันที่ข้อมูล</th><th>หมายเหตุ</th></tr></thead><tbody></tbody></table></div></article>
+    </section>
+  </main>
+  </div>
+  <div class="footer">Mae Sariang Executive Healthcare Dashboard · ช่วงข้อมูล 5 ปีงบประมาณ พ.ศ. 2565–2569</div>
+</div>
+
+<div class="modal" id="sourceModal" role="dialog" aria-modal="true"><div class="modal-box"><div class="modal-head"><h3>แหล่งข้อมูลและนิยามตัวชี้วัด</h3><button class="close" id="closeModal" aria-label="ปิด"><i class="fa-solid fa-xmark"></i></button></div><dl class="source-grid" id="sourceDetail"></dl></div></div>
+
+<script>
+"use strict";
+/* CONFIG */
+// Each view is bound to its own worksheet in the supplied workbook.
+var CONFIG = {
+  spreadsheetId:"1im5lpNOdvOZBdxoghp33vfAGNnw6QBz16ev53EaZRgo",
+  tabs:{KPI_FACT:"1295501509",RANK_FACT:"1815666960"},
+  years:[2565,2566,2567,2568,2569],
+  defaultYear:2569,
+  areas:["ประเทศ","เขตสุขภาพที่ 1","จังหวัดแม่ฮ่องสอน","อำเภอแม่สะเรียง"],
+  colors:["#94A3B8","#0EA5E9","#14B8A6","#1D4ED8"]
+};
+var REPORT_LABELS = {OPD:"ผู้ป่วยนอก (OPD)",IPD:"ผู้ป่วยใน (IPD)",DEATH:"สาเหตุการเสียชีวิต"};
+var SOURCE_LABELS = {KPI_FACT:"เทียบระดับพื้นที่",RANK_FACT:"เทียบผลงานอำเภอแม่สะเรียง 5 ปี"};
+var METRIC_GROUPS = {KPI_FACT:"ตัวชี้วัดสุขภาพ (KPI_FACT)",RANK_FACT:"ข้อมูลจัดอันดับ (RANK_FACT)"};
+var DISTRICT = CONFIG.areas[3];
+var NAV = {
+  areas: [["areas","กราฟ 4 ระดับ"],["gap","ส่วนต่างเทียบจังหวัด"],["data","ตารางเทียบพื้นที่"],["quality","คุณภาพและแหล่งข้อมูล"]],
+  trend: [["trend","กราฟแนวโน้ม 5 ปี"],["insights","ข้อสังเกตแนวโน้ม"],["data","ตารางย้อนหลัง 5 ปี"],["quality","คุณภาพและแหล่งข้อมูล"]]
+};
+var state={raw:{},source:"",facts:[],metrics:[],sources:[],strategic:[],view:"areas",nav:"areas",year:CONFIG.defaultYear,category:"all",metric:"",search:"",sort:{key:"year",dir:1},loaded:false};
+var charts={};
+
+/* UTILITIES */
+function el(s){return document.querySelector(s)} function all(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+function clean(v){return String(v==null?"":v).replace(/^\uFEFF/,"").trim()}
+function normKey(v){return clean(v).toLowerCase().replace(/[\s._\-()/]+/g,"")}
+function pick(o,names){var keys=Object.keys(o),i,k;for(i=0;i<names.length;i++){k=keys.find(function(x){return normKey(x)===normKey(names[i])});if(k!==undefined&&clean(o[k])!=="")return o[k]}return ""}
+function toNum(v){if(v==null||clean(v)==="")return null;var n=Number(String(v).replace(/[% ,]/g,""));return Number.isFinite(n)?n:null}
+function fmt(v,unit){if(v==null)return "ไม่มีข้อมูล";return new Intl.NumberFormat("th-TH",{minimumFractionDigits:String(unit||"").match(/ร้อยละ|%/)?2:0,maximumFractionDigits:2}).format(v)}
+function esc(s){return String(s==null?"":s).replace(/[&<>'"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]})}
+function urlOk(s){try{var u=new URL(clean(s));return u.protocol==="https:"?u.href:""}catch(e){return""}}
+function yearOf(v){var y=parseInt(String(v).replace(/\D/g,""),10);if(y>1900&&y<2400)y+=543;return CONFIG.years.indexOf(y)>-1?y:null}
+function areaOf(level, name) {
+  var label = clean(name);
+  var code = clean(level).toUpperCase();
+  if (code === "COUNTRY" || /^(?:ประเทศ(?:ไทย)?|Thailand)$/i.test(label)) return CONFIG.areas[0];
+  if (/^เขต(?:สุขภาพ)?(?:ที่)?\s*1$|^region\s*1$/i.test(label)) return CONFIG.areas[1];
+  if (/^(?:จังหวัด)?แม่ฮ่องสอน$|^mae\s*hong\s*son$/i.test(label)) return CONFIG.areas[2];
+  if (/^(?:อำเภอ)?แม่สะเรียง$|^mae\s*sariang$/i.test(label)) return DISTRICT;
+  return "";
+}
+function normalizeDate(value) {
+  var date = clean(value);
+  var parts = /^Date\((\d{4}),(\d{1,2}),(\d{1,2})\)$/.exec(date);
+  return parts ? [parts[1],String(Number(parts[2])+1).padStart(2,"0"),parts[3].padStart(2,"0")].join("-") : date;
+}
+function statusText(s){return({verified:"ตรวจสอบแล้ว",not_collected:"ยังไม่มีข้อมูล",not_in_rank:"ไม่ปรากฏในอันดับ",quality_check:"ต้องตรวจสอบ"})[s]||s||"ไม่ระบุ"}
+function progress(p,msg){el("#loadPanel").hidden=false;el("#progressBar").style.width=p+"%";el("#loadText").textContent=msg}
+function errorMsg(msg){el("#errorAlert").hidden=false;el("#errorAlert").textContent=msg} function clearError(){el("#errorAlert").hidden=true;el("#errorAlert").textContent=""}
+
+/* DATA LOADER */
+function parseCSV(text){var rows=[],row=[],cell="",quoted=false,i,c,n;for(i=0;i<text.length;i++){c=text[i];n=text[i+1];if(c==='"'&&quoted&&n==='"'){cell+='"';i++}else if(c==='"'){quoted=!quoted}else if(c===","&&!quoted){row.push(cell);cell=""}else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&n==="\n")i++;row.push(cell);if(row.some(function(x){return clean(x)!==""}))rows.push(row);row=[];cell=""}else cell+=c}row.push(cell);if(row.some(function(x){return clean(x)!==""}))rows.push(row);if(!rows.length)return[];var h=rows[0].map(clean);return rows.slice(1).map(function(r){var o={};h.forEach(function(k,j){o[k]=r[j]||""});return o})}
+var sheetRequestId = 0;
+var dataLoadId = 0;
+function workbookUrl(tab) {
+  var url = "https://docs.google.com/spreadsheets/d/" + CONFIG.spreadsheetId;
+  return url + "/edit?gid=" + CONFIG.tabs[tab];
+}
+
+function sheetQueryUrl(name, queryOptions) {
+  var url = new URL("https://docs.google.com/spreadsheets/d/" + CONFIG.spreadsheetId + "/gviz/tq");
+  url.searchParams.set("gid", CONFIG.tabs[name]);
+  url.searchParams.set("headers", "1");
+  url.searchParams.set("tqx", queryOptions);
+  return url;
+}
+
+function readSheetTable(response, name) {
+  if (response.status === "error" || !response.table) {
+    throw new Error(name + ": " + (response.errors?.[0]?.message || "Google Sheets ไม่ส่งตารางข้อมูลกลับมา"));
+  }
+  var columns = response.table.cols.map(function(column, index) {
+    return {name: clean(column.label), index: index};
+  }).filter(function(column) { return column.name !== ""; });
+  return response.table.rows.map(function(row) {
+    return Object.fromEntries(columns.map(function(column) {
+      return [column.name, row.c[column.index]?.v ?? ""];
+    }));
+  }).filter(function(row) {
+    return Object.values(row).some(function(value) { return clean(value) !== ""; });
+  });
+}
+
+function fetchLocalSheet(name) {
+  // Google Sheets does not grant CORS to file:// origins. Its Visualization API
+  // supports a script callback for reading the same shared data from a local file.
+  return new Promise(function(resolve, reject) {
+    var callback = "maeSariangSheetResponse" + ++sheetRequestId;
+    var script = document.createElement("script");
+    var timeout = setTimeout(function() {
+      finish(new Error(name + ": หมดเวลารอข้อมูล"));
+    }, 15000);
+
+    function finish(error, rows) {
+      clearTimeout(timeout);
+      script.remove();
+      delete window[callback];
+      if (error) reject(error);
+      else resolve(rows);
+    }
+
+    window[callback] = function(response) {
+      try {
+        finish(null, readSheetTable(response, name));
+      } catch (error) {
+        finish(error);
+      }
+    };
+    script.onerror = script.onload = function() {
+      finish(new Error(name + ": ไม่ได้รับข้อมูลจาก Google Sheets"));
+    };
+    script.referrerPolicy = "no-referrer";
+    script.src = sheetQueryUrl(name, "out:json;responseHandler:" + callback).href;
+    document.head.appendChild(script);
+  });
+}
+
+function fetchSheet(name) {
+  if (location.protocol === "file:") return fetchLocalSheet(name);
+  return fetch(sheetQueryUrl(name, "out:csv"), {cache:"no-store", credentials:"omit"})
+    .then(function(response) {
+      if (!response.ok) throw new Error(name + ": HTTP " + response.status);
+      return response.text();
+    }).then(parseCSV);
+}
+function checkTab(name, rows) {
+  var required = ["fiscal_year_be","geo_level","geo_name","value","unit","data_status","source_url"];
+  required = required.concat(name === "KPI_FACT"
+    ? ["indicator_id","indicator_name","category"]
+    : ["report_type","disease_group_code","disease_group_name"]);
+  if (!rows.length || !required.every(function(field) { return Object.hasOwn(rows[0], field); })) {
+    throw new Error("ไม่พบคอลัมน์ที่จำเป็นในแท็บ " + SOURCE_LABELS[name]);
+  }
+  return rows;
+}
+
+async function loadGoogle() {
+  var requestId = ++dataLoadId;
+  clearError();
+  progress(8, "กำลังอ่าน Google Sheets ทั้งสองแท็บ…");
+  var names = Object.keys(CONFIG.tabs);
+  var results = await Promise.allSettled(names.map(async function(name) {
+    return checkTab(name, await fetchSheet(name));
+  }));
+  if (requestId !== dataLoadId) return;
+  var raw = {};
+  var unavailable = [];
+  results.forEach(function(result, index) {
+    var name = names[index];
+    if (result.status === "fulfilled") raw[name] = result.value;
+    else unavailable.push(SOURCE_LABELS[name]);
+  });
+  if (!Object.keys(raw).length) throw new Error("อ่านข้อมูลจาก Google Sheets ทั้งสองแท็บไม่ได้");
+  state.raw = raw;
+  progress(72, "กำลังตรวจข้อมูลและคำนวณแนวโน้ม…");
+  prepare("Google Sheets", unavailable.length ? "อ่านข้อมูลไม่ได้ในแท็บ " + unavailable.join(" และ ") : "");
+}
+
+/* DATA PARSER / VALIDATOR / STORE */
+function metricRow(r){return{id:clean(pick(r,["metric_id","indicator_id","รหัสตัวชี้วัด"])),name:clean(pick(r,["metric_name_th","metric_name","indicator_name","ชื่อตัวชี้วัด","ตัวชี้วัด"])),category:clean(pick(r,["category_th","category","หมวดสุขภาพ","หมวด"])),unit:clean(pick(r,["unit_th","unit","หน่วย"])),direction:clean(pick(r,["desired_direction","direction","ทิศทางที่พึงประสงค์"])).toLowerCase(),definition:clean(pick(r,["definition_th","definition","measurement_basis","นิยาม"])),note:clean(pick(r,["note","หมายเหตุ"]))}}
+function sourceRow(r){return{id:clean(pick(r,["source_id","รหัสแหล่งข้อมูล"])),name:clean(pick(r,["source_name_th","source_name","report_name","ชื่อแหล่งข้อมูล","ชื่อรายงาน"])),url:clean(pick(r,["source_url","report_url_province","report_url_center","url","ลิงก์"])),asOf:clean(pick(r,["source_as_of","as_of","วันที่ประมวลผล"])),note:clean(pick(r,["note","หมายเหตุ"]))}}
+function factRow(r,origin){var level=clean(pick(r,["geo_level","area_level","level","ระดับพื้นที่"])),name=clean(pick(r,["area_name","geo_name","พื้นที่","ชื่อพื้นที่"]));return{recordId:clean(pick(r,["record_id","รหัสรายการ"])),year:yearOf(pick(r,["fiscal_year_be","fiscal_year","year","ปีงบประมาณ","ปี"])),metricId:clean(pick(r,["metric_id","indicator_id","disease_group_code","รหัสตัวชี้วัด"])),metricName:clean(pick(r,["metric_name_th","metric_name","indicator_name","disease_group_name","ชื่อตัวชี้วัด","ตัวชี้วัด"])),category:clean(pick(r,["category_th","category","report_type","หมวดสุขภาพ","หมวด"])),area:areaOf(level,name),value:toNum(pick(r,["value","metric_value","result","ผลงาน","ค่า"])),unit:clean(pick(r,["unit_th","unit","หน่วย"])),status:clean(pick(r,["data_status","status","สถานะข้อมูล"])).toLowerCase()||"not_collected",sourceId:clean(pick(r,["source_id","รหัสแหล่งข้อมูล"])),sourceUrl:clean(pick(r,["source_url","url","ลิงก์"])),sourceAsOf:normalizeDate(pick(r,["source_as_of","as_of","วันที่ประมวลผล"])),numerator:toNum(pick(r,["numerator","ตัวตั้ง"])),denominator:toNum(pick(r,["denominator","ตัวหาร"])),note:clean(pick(r,["note","หมายเหตุ"])),origin:origin}}
+function recordKey(fact) {
+  return [fact.origin, metricKey(fact), fact.year, fact.area].join("|");
+}
+
+function validateDataQuality(facts) {
+  var keys = new Set();
+  var issues = [];
+  facts.forEach(function(fact) {
+    var key = recordKey(fact);
+    if (keys.has(key)) issues.push("พบข้อมูลซ้ำ " + fact.metricName + " ปี " + fact.year + " " + fact.area);
+    keys.add(key);
+    if (fact.status === "verified" && fact.value === null) issues.push("แถวที่ตรวจสอบแล้วไม่มีค่า " + fact.metricName + " ปี " + fact.year);
+  });
+  return Array.from(new Set(issues));
+}
+
+function prepare(origin, warning) {
+  state.source = origin;
+  state.metrics = (state.raw.METRIC || []).map(metricRow).filter(function(row) { return row.id || row.name; });
+  state.sources = (state.raw.SOURCE || []).map(sourceRow).filter(function(row) { return row.id || row.name; });
+  var metrics = new Map(state.metrics.map(function(metric) { return [metric.id, metric]; }));
+  state.facts = Object.keys(CONFIG.tabs).flatMap(function(tab) {
+    return (state.raw[tab] || []).map(function(row) { return factRow(row, tab); });
+  }).filter(function(fact) {
+    return fact.year && fact.area && (fact.metricId || fact.metricName);
+  }).map(function(fact) {
+    var metric = fact.origin === "KPI_FACT" ? metrics.get(fact.metricId) || {} : {};
+    if (fact.origin === "RANK_FACT") {
+      // Google Visualization can discard text codes in a mostly numeric column.
+      // The source record ID preserves the group code, including leading zeros.
+      var identity = /^([A-Z]+)_(.+)_(\d{4})$/.exec(fact.recordId);
+      if (identity && identity[1] === fact.category && Number(identity[3]) === fact.year) {
+        fact.metricId = identity[2];
+      }
+    }
+    fact.metricName = fact.metricName || metric.name || fact.metricId;
+    fact.category = REPORT_LABELS[fact.category] || fact.category || metric.category || "ไม่ระบุหมวด";
+    fact.unit = fact.unit || metric.unit || "";
+    fact.direction = metric.direction || "context";
+    fact.definition = metric.definition || "";
+    fact.metricNote = metric.note || "";
+    return fact;
+  });
+  state.strategic = state.raw.STRATEGIC_NEEDS || [];
+  state.loaded = true;
+  var issues = validateDataQuality(state.facts);
+  progress(100, "อ่านข้อมูลแล้ว " + state.facts.length.toLocaleString("th-TH") + " รายการ");
+  el("#lastUpdated").textContent = "โหลดล่าสุด " + new Date().toLocaleString("th-TH");
+  el("#dataState").textContent = origin + " · " + state.facts.length.toLocaleString("th-TH") + " รายการ";
+  if (warning || issues.length) errorMsg([warning].concat(issues.slice(0,3)).filter(Boolean).join(" · "));
+  setupFilters();
+  switchSection(state.nav);
+  setTimeout(function() { el("#loadPanel").hidden = true; }, 700);
+}
+
+/* ANALYTICS ENGINE */
+function calculateYoY(current,previous){return current==null||previous==null||previous===0?null:(current-previous)/previous*100}
+function calculateBenchmarkGap(local,benchmark){return local==null||benchmark==null?null:local-benchmark}
+function metricKey(f) {
+  var id = f.metricId || f.metricName;
+  return f.origin === "RANK_FACT" ? f.category + ":" + id : id;
+}
+function inView(fact) {
+  return state.view === "trend"
+    ? fact.area === DISTRICT
+    : fact.origin === "KPI_FACT" && fact.year === state.year;
+}
+
+function inCategory(fact) {
+  return state.category === "all" || fact.category === state.category;
+}
+
+function findRecord(id, area, year, origin) {
+  var records = state.facts.filter(function(fact) {
+    return fact.origin === origin && metricKey(fact) === id && fact.area === area && fact.year === year;
+  });
+  return records.length === 1 ? records[0] : null;
+}
+
+function latest(id, area, year, origin) {
+  var fact = findRecord(id, area, year, origin);
+  return fact && fact.status === "verified" && fact.value != null ? fact : null;
+}
+
+function trendRecords(id) {
+  var metric = state.facts.find(function(fact) {
+    return fact.area === DISTRICT && metricKey(fact) === id;
+  });
+  return CONFIG.years.map(function(year) { return latest(id, DISTRICT, year, metric?.origin); });
+}
+
+function comparisonRecords(id) {
+  return CONFIG.areas.map(function(area) { return latest(id, area, state.year, "KPI_FACT"); });
+}
+
+function selectedRecords() {
+  return state.facts.filter(function(fact) { return inView(fact) && metricKey(fact) === state.metric; });
+}
+
+function comparableValues(records, sample) {
+  return records.map(function(fact) {
+    return fact && fact.unit === sample.unit ? fact.value : null;
+  });
+}
+
+function isPercent(unit) {
+  return /^(?:ร้อยละ|%)$/.test(unit);
+}
+
+function withUnit(value, unit) {
+  return (isPercent(unit) ? "ร้อยละ " + fmt(value, unit) : fmt(value, unit) + (unit ? " " + unit : ""));
+}
+
+function describeDifference(delta, unit, reference) {
+  if (Math.abs(delta) < 1e-9) return "เท่ากับ" + reference;
+  var magnitude = Math.abs(delta);
+  var formatted = isPercent(unit) ? fmt(magnitude, "%") + " จุดร้อยละ" : withUnit(magnitude, unit);
+  return (delta > 0 ? "สูงกว่า" : "ต่ำกว่า") + reference + " " + formatted;
+}
+
+function populationCaveat(records) {
+  if (state.metric === "AGE_60_PCT") {
+    return "สัดส่วนผู้สูงอายุใช้ฐานประชากรของแต่ละรายงาน โดยอำเภอแม่สะเรียงอิงฐาน NCD จึงควรตรวจนิยามตัวหารก่อนตีความส่วนต่าง";
+  }
+  var notes = Array.from(new Set(records.map(function(fact) { return fact.note; }).filter(Boolean)));
+  return notes.join(" · ");
+}
+
+function compareRateAllowed(records, unit) {
+  return isPercent(unit) && !["AGE_60_PCT","ST_PREV"].includes(state.metric) &&
+    !records.some(function(fact) {
+      return fact && /ตัวหารอาจต่าง|ฐานต่างกัน|นิยามต่างกัน|คนละฐาน|ข้อมูลไม่เต็มปี|ข้อมูลบางส่วน/.test(fact.note);
+    });
+}
+
+function generateAreaInsights() {
+  var records = comparisonRecords(state.metric);
+  var district = records[3];
+  var present = records.filter(Boolean);
+  if (!present.length) return [];
+  if (!district) {
+    return [{tone:"warn",title:"ค่าอำเภอแม่สะเรียงยังใช้เทียบไม่ได้",text:"ตรวจสถานะของตัวชี้วัดในตารางเทียบพื้นที่และหมายเหตุของแหล่งข้อมูล"}];
+  }
+  var available = present.filter(function(fact) { return fact.unit === district.unit; }).length;
+  if (available < 2) {
+    return [{tone:"warn",title:"ยังขาดพื้นที่อ้างอิง",text:"ต้องมีข้อมูลที่ตรวจสอบแล้วและใช้หน่วยเดียวกันอย่างน้อยอีกหนึ่งพื้นที่เพื่อเปรียบเทียบ"}];
+  }
+  if (!isPercent(district.unit)) {
+    return [{tone:"context",title:"อ่านตามขนาดพื้นที่",text:"กราฟแสดงค่า " + district.unit + " ตามที่รายงาน ขนาดประชากรหรือความครอบคลุมของแต่ละพื้นที่อาจต่างกัน จึงไม่ใช้ค่าเหล่านี้ตัดสินระดับผลงาน"}];
+  }
+  if (!compareRateAllowed(present, district.unit)) {
+    return [{tone:"warn",title:"ฐานเปรียบเทียบมีข้อจำกัด",text:"แสดงค่าตามรายงานของแต่ละพื้นที่ ตรวจฐานตัวหารก่อนสรุปส่วนต่างของผลงาน"}];
+  }
+
+  var comparisons = records.slice(0,3).filter(function(fact) { return fact && fact.unit === district.unit; })
+    .map(function(fact) { return describeDifference(district.value - fact.value, district.unit, fact.area); });
+  return [{tone:"context",title:"แม่สะเรียง " + withUnit(district.value, district.unit),text:comparisons.join(" · ")}];
+}
+
+function describeTrendChange(first, last, unit) {
+  var difference = last - first;
+  if (Math.abs(difference) < 1e-9) return "คงเดิม";
+  var direction = difference > 0 ? "เพิ่มขึ้น" : "ลดลง";
+  var magnitude = Math.abs(difference);
+  if (isPercent(unit)) return direction + " " + fmt(magnitude, "%") + " จุดร้อยละ";
+  var relative = calculateYoY(last, first);
+  return direction + " " + withUnit(magnitude, unit)
+    + (relative === null ? "" : " (" + withUnit(Math.abs(relative), "ร้อยละ") + ")");
+}
+
+function classifyTrend(values) {
+  var changes = values.slice(1).map(function(value, index) { return value - values[index]; });
+  var increases = changes.some(function(value) { return value > 1e-9; });
+  var decreases = changes.some(function(value) { return value < -1e-9; });
+  if (increases && decreases) return "มีทั้งปีที่เพิ่มและปีที่ลด";
+  if (increases) return "เพิ่มขึ้นโดยไม่มีปีที่ลดลง";
+  if (decreases) return "ลดลงโดยไม่มีปีที่เพิ่มขึ้น";
+  return "ค่าเท่าเดิมตลอดช่วง";
+}
+
+function trendBasisDiffers(first, last) {
+  if (!first || !last || first.unit !== last.unit) return false;
+  return [first,last].some(function(fact) {
+    return fact.origin === "KPI_FACT" && (
+      (fact.metricId === "POP_HDC" && fact.year === 2565 && /ฐาน NCD/.test(fact.note)) ||
+      /ตัวหารอาจต่าง|ฐานต่างกัน|นิยามต่างกัน|คนละฐาน|ข้อมูลไม่เต็มปี|ข้อมูลบางส่วน/.test(fact.note)
+    );
+  });
+}
+
+function generateInsights() {
+  var records = trendRecords(state.metric);
+  var sample = records.filter(Boolean).pop();
+  if (!sample) return [{tone:"warn",title:"ข้อมูลไม่เพียงพอ",text:"ไม่พบค่าที่ตรวจสอบแล้วของตัวชี้วัดนี้ในช่วงปี 2565–2569"}];
+
+  var values = comparableValues(records, sample);
+  var firstYear = CONFIG.years[0];
+  var lastYear = CONFIG.years[CONFIG.years.length-1];
+  var first = values[0];
+  var prior = values[values.length-2];
+  var current = values[values.length-1];
+  var endpointsDiffer = trendBasisDiffers(records[0], records[records.length-1]);
+  var latestYearsDiffer = trendBasisDiffers(records[records.length-2], records[records.length-1]);
+  var differentBases = records.some(function(fact, index) {
+    return index > 0 && trendBasisDiffers(records[index-1], fact);
+  });
+  var total = values.filter(function(value) { return value !== null; }).length;
+  var results = [];
+  if (first !== null && current !== null && !endpointsDiffer) {
+    var change = withUnit(first, sample.unit) + " ในปี " + firstYear + " เป็น " + withUnit(current, sample.unit)
+      + " ในปี " + lastYear + " " + describeTrendChange(first, current, sample.unit);
+    if (total === CONFIG.years.length && !differentBases) change += " · " + classifyTrend(values);
+    results.push({tone:"context",title:"การเปลี่ยนแปลงระหว่างปี 2565 กับ 2569",text:change});
+  } else if (endpointsDiffer) {
+    results.push({tone:"warn",title:"ฐานข้อมูลต้นช่วงกับปลายช่วงเทียบตรงไม่ได้",text:"กราฟแสดงค่าตามรายงานของแต่ละปี ควรตรวจหมายเหตุในชีตก่อนสรุปการเปลี่ยนแปลง"});
+  } else {
+    results.push({tone:"warn",title:"เทียบต้นช่วงกับปลายช่วงไม่ได้",text:"ข้อมูลที่ตรวจสอบแล้วล่าสุดในปี " + sample.year + " เท่ากับ " + withUnit(sample.value, sample.unit)});
+  }
+  if (prior !== null && current !== null && !latestYearsDiffer) {
+    results.push({tone:"context",title:"เปลี่ยนแปลงจากปีก่อน",text:"จาก " + withUnit(prior, sample.unit) + " ในปี 2568 เป็น " + withUnit(current, sample.unit) + " ในปี 2569 " + describeTrendChange(prior, current, sample.unit)});
+  }
+  if (total < CONFIG.years.length) {
+    results.push({tone:"warn",title:"ข้อมูลย้อนหลังไม่ครบ",text:"มีค่าที่ตรวจสอบแล้วและใช้หน่วยเดียวกัน " + total + " จาก 5 ปี จึงสรุปทิศทางตลอดช่วงไม่ได้"});
+  }
+  return results;
+}
+
+function generateStrategicGaps() {
+  var local = latest(state.metric, DISTRICT, state.year, "KPI_FACT");
+  var province = latest(state.metric, CONFIG.areas[2], state.year, "KPI_FACT");
+  if (!local || !province || local.unit !== province.unit || !compareRateAllowed([local, province], local.unit)) return [];
+  var gap = calculateBenchmarkGap(local.value, province.value);
+  return [{name:local.metricName,gap:gap,unit:"จุดร้อยละ",text:describeDifference(gap,local.unit,province.area)}];
+}
+
+/* FILTER CONTROLLER */
+function setupFilters() {
+  var yearSelect = el("#yearFilter");
+  yearSelect.innerHTML = CONFIG.years.map(function(year) {
+    return '<option value="' + year + '">' + year + '</option>';
+  }).join("");
+  yearSelect.value = state.year;
+  el("#yearField").hidden = state.view === "trend";
+  el("#filterGrid").classList.toggle("trend-filters", state.view === "trend");
+  refreshCategories();
+  refreshMetrics();
+}
+
+function refreshCategories() {
+  var categories = Array.from(new Set(state.facts.filter(inView).map(function(fact) {
+    return fact.category;
+  }))).sort(function(a, b) { return a.localeCompare(b, "th"); });
+
+  if (!categories.includes(state.category)) state.category = "all";
+  var select = el("#categoryFilter");
+  select.innerHTML = '<option value="all">ทุกหมวดสุขภาพ</option>' + categories.map(function(category) {
+    return '<option value="' + esc(category) + '">' + esc(category) + '</option>';
+  }).join("");
+  select.value = state.category;
+}
+
+function defaultChartMetric(options) {
+  var trend = state.view === "trend";
+  var recordsFor = trend ? trendRecords : comparisonRecords;
+  var best = {id:"",coverage:0,priority:-1,volume:-1};
+  options.forEach(function(option) {
+    var records = recordsFor(option[0]);
+    var sample = records[records.length - 1] || records.find(Boolean);
+    if (!sample) return;
+    var coverage = comparableValues(records, sample).filter(function(value) { return value !== null; }).length;
+    var priority = trend ? Number(sample.category === REPORT_LABELS.OPD) : Number(sample.metricId === "HT_CONTROL2");
+    var volume = trend && priority === 1 ? sample.value : 0;
+    if (coverage > best.coverage || (coverage === best.coverage && (
+      priority > best.priority || (priority === best.priority && volume > best.volume)
+    ))) best = {id:option[0],coverage:coverage,priority:priority,volume:volume};
+  });
+  return best.id || options[0]?.[0] || "";
+}
+
+function refreshMetrics() {
+  var metrics = new Map();
+  state.facts.filter(inView).filter(inCategory).forEach(function(fact) {
+    metrics.set(metricKey(fact), fact);
+  });
+  var options = Array.from(metrics).sort(function(a, b) {
+    return a[1].metricName.localeCompare(b[1].metricName, "th");
+  });
+  if (!metrics.has(state.metric)) state.metric = defaultChartMetric(options);
+  var select = el("#metricFilter");
+  var renderOptions = function(items) {
+    return items.map(function(option) {
+      return '<option value="' + esc(option[0]) + '">' + esc(option[1].metricName) + '</option>';
+    }).join("");
+  };
+  select.innerHTML = options.length
+    ? (state.view === "trend" ? Object.keys(METRIC_GROUPS).map(function(origin) {
+      var items = options.filter(function(option) { return option[1].origin === origin; });
+      return items.length ? '<optgroup label="' + esc(METRIC_GROUPS[origin]) + '">' + renderOptions(items) + '</optgroup>' : "";
+    }).join("") : renderOptions(options))
+    : '<option value="">ไม่มีตัวชี้วัดในมุมมองนี้</option>';
+  select.disabled = !options.length;
+  select.value = state.metric;
+}
+
+/* CHART RENDERER */
+function destroy(id){if(charts[id]){charts[id].destroy();delete charts[id]}}
+function showEmpty(id,emptyId,yes){el("#"+id).hidden=yes;el("#"+emptyId).hidden=!yes;if(yes)destroy(id)}
+function chartOptions(unit){return{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{position:"bottom",labels:{usePointStyle:true,font:{family:"Noto Sans Thai",size:12}}},tooltip:{callbacks:{label:function(c){return c.dataset.label+": "+fmt(c.parsed.y==null?c.parsed.x:c.parsed.y,unit)+" "+unit}}},datalabels:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:false,grid:{color:"#E2E8F0"},title:{display:!!unit,text:unit}}}}}
+function chartCaption(kind, heading, context, labels, values, unit) {
+  var subtitle = el("#" + kind + "Scope");
+  var chart = el(kind === "trend" ? "#trendChart" : "#compareChart");
+  var message = el("#" + kind + "Note");
+  subtitle.textContent = heading ? heading + " · " + context : context;
+  var unavailable = labels.filter(function(label, index) { return values[index] === null; });
+  var blanks = heading && unavailable.length ? "ไม่มีค่าที่ใช้เทียบได้ใน " + unavailable.join(", ") : "";
+  var records = selectedRecords();
+  var notRanked = kind === "trend" && records.some(function(fact) { return fact.status === "not_in_rank"; });
+  var rankingScope = records[0]?.category === REPORT_LABELS.DEATH
+    ? "จำนวนตามกลุ่มสาเหตุที่รายงานในชุดจัดอันดับ"
+    : "จำนวนรายการตามรายงานจัดอันดับ อาจมีผู้ป่วยคนเดิมหลายรายการ";
+  var qualification = kind === "compare" || records[0]?.origin === "KPI_FACT" ? populationCaveat(records)
+    : records.length ? [rankingScope, notRanked && "ปีที่ไม่ปรากฏในอันดับเว้นเป็นช่องว่าง"].filter(Boolean).join(" · ") : "";
+  message.textContent = [blanks, qualification].filter(Boolean).join(" · ");
+  message.hidden = !message.textContent;
+  var details = values.map(function(value, index) {
+    return labels[index] + " " + fmt(value, unit) + (value !== null && unit ? " " + unit : "");
+  });
+  chart.setAttribute("aria-label", [subtitle.textContent].concat(details).join(", "));
+}
+
+function renderTrend() {
+  var records = trendRecords(state.metric);
+  var sample = records.filter(Boolean).pop();
+  var labels = CONFIG.years;
+  var values = sample ? comparableValues(records, sample) : [];
+  var source = selectedRecords()[0]?.origin;
+  var scope = ["อำเภอแม่สะเรียง","ปีงบประมาณ 2565–2569",source && METRIC_GROUPS[source]].filter(Boolean).join(" · ");
+  chartCaption("trend", sample?.metricName, scope, labels, values, sample?.unit);
+  showEmpty("trendChart", "trendEmpty", !sample);
+  renderInsightItems("#trendInsights", sample ? generateInsights().slice(0,1) : []);
+  if (!sample) return;
+
+  var differentBases = records.some(function(fact, index) {
+    return index > 0 && trendBasisDiffers(records[index-1], fact);
+  });
+  destroy("trendChart");
+  charts.trendChart = new Chart(el("#trendChart"), {
+    type:"line",
+    data:{labels:labels,datasets:[{
+      label:sample.metricName, data:values, borderColor:"#1D4ED8", backgroundColor:"rgba(59,130,246,.14)",
+      fill:!differentBases, showLine:!differentBases, spanGaps:false, pointRadius:4, pointBackgroundColor:"#fff", pointBorderWidth:3
+    }]},
+    options:chartOptions(sample.unit), plugins:[ChartDataLabels]
+  });
+}
+
+function renderCompare() {
+  var records = comparisonRecords(state.metric);
+  var sample = records[3] || records.find(Boolean);
+  var values = sample ? comparableValues(records, sample) : [];
+  chartCaption("compare", sample?.metricName, "ปีงบประมาณ " + state.year, CONFIG.areas, values, sample?.unit);
+  showEmpty("compareChart", "compareEmpty", !sample);
+  renderInsightItems("#compareInsights", generateAreaInsights());
+  if (!sample) return;
+
+  var options = chartOptions(sample.unit);
+  options.plugins.legend.display = false;
+  options.plugins.datalabels = {
+    display: function(context) { return context.dataset.data[context.dataIndex] != null; },
+    anchor: "end", align: "end", color: "#334155", font: {weight:"700"},
+    formatter: function(value) { return fmt(value, sample.unit); }
+  };
+  options.scales.y.beginAtZero = true;
+  options.scales.y.grace = "15%";
+  destroy("compareChart");
+  charts.compareChart = new Chart(el("#compareChart"), {
+    type: "bar",
+    data: {labels: CONFIG.areas, datasets: [{label: sample.metricName, data: values, backgroundColor: CONFIG.colors, borderRadius: 7}]},
+    options: options, plugins: [ChartDataLabels]
+  });
+}
+function renderGap() {
+  var data = generateStrategicGaps();
+  showEmpty("gapChart", "gapEmpty", !data.length);
+  if (!data.length) return;
+  var gap = data[0];
+  var options = chartOptions("");
+  options.indexAxis = "y";
+  options.scales.x = {title:{display:true,text:"จุดร้อยละ"},beginAtZero:true};
+  options.plugins.legend.display = false;
+  options.plugins.tooltip.callbacks.label = function() { return gap.text; };
+  el("#gapChart").setAttribute("aria-label", gap.name + " ปี " + state.year + " " + gap.text);
+  destroy("gapChart");
+  charts.gapChart = new Chart(el("#gapChart"), {
+    type:"bar", data:{labels:[gap.name],datasets:[{label:"ส่วนต่าง",data:[gap.gap],backgroundColor:"#0EA5E9",borderRadius:6}]},options:options
+  });
+}
+
+/* RENDERERS */
+function renderInsightItems(target, items) {
+  el(target).innerHTML = items.map(function(item) {
+    return '<div class="insight '+item.tone+'"><strong>'+esc(item.title)+'</strong><span>'+esc(item.text)+'</span></div>';
+  }).join("");
+}
+function renderInsights() {
+  renderInsightItems("#insightList", generateInsights());
+}
+function tableFacts() {
+  var term = state.search.toLowerCase();
+  return state.facts.filter(inView).filter(inCategory).filter(function(fact) {
+    return metricKey(fact) === state.metric &&
+      (!term || (fact.metricName + " " + fact.area + " " + fact.note).toLowerCase().includes(term));
+  }).sort(function(a, b) {
+    var x = a[state.sort.key], y = b[state.sort.key];
+    return (x === y ? 0 : x > y ? 1 : -1) * state.sort.dir;
+  });
+}
+function renderTable(){var d=tableFacts();el("#dataTable tbody").innerHTML=d.length?d.map(function(f){return"<tr><td>"+f.year+"</td><td>"+esc(f.metricName)+"</td><td>"+esc(f.area)+'</td><td class="num">'+fmt(f.value,f.unit)+"</td><td>"+esc(f.unit)+'</td><td><span class="status '+esc(f.status)+'">'+esc(statusText(f.status))+'</span></td><td class="num">'+fmt(f.numerator)+'</td><td class="num">'+fmt(f.denominator)+"</td><td>"+esc(f.sourceAsOf)+"</td><td>"+esc(f.note)+"</td></tr>"}).join(""):'<tr><td colspan="10" style="text-align:center;padding:28px">ไม่พบข้อมูลตามตัวกรอง</td></tr>'}
+function renderQuality() {
+  var facts = state.facts.filter(inView);
+  var counts = {verified:0,not_collected:0,not_in_rank:0,quality_check:0};
+  facts.forEach(function(fact) { if (Object.hasOwn(counts,fact.status)) counts[fact.status]++; });
+  el("#qualityScope").textContent = state.view === "trend"
+    ? "อำเภอแม่สะเรียง ปีงบประมาณ 2565–2569"
+    : "4 ระดับพื้นที่ ปีงบประมาณ " + state.year;
+  el("#qualityGrid").innerHTML = Object.keys(counts).map(function(status) {
+    return '<div class="quality-item"><strong>'+counts[status].toLocaleString("th-TH")+'</strong><span class="status '+status+'">'+statusText(status)+'</span></div>';
+  }).join("");
+  var origins = Array.from(new Set(facts.map(function(fact) { return fact.origin; })));
+  el("#sourceWorksheet").innerHTML = worksheetLinks(origins);
+  var reports = new Map();
+  facts.forEach(function(fact) {
+    var url = reportUrl(fact);
+    if (!url) return;
+    if (!reports.has(url)) reports.set(url, {id:fact.sourceId, name:fact.metricName, dates:new Set(), notes:new Set()});
+    var report = reports.get(url);
+    if (fact.sourceAsOf) report.dates.add(fact.sourceAsOf);
+    if (fact.note) report.notes.add(fact.note);
+  });
+  el("#sourceTable tbody").innerHTML = reports.size ? Array.from(reports).map(function(entry) {
+    var url = entry[0], report = entry[1];
+    return "<tr><td>"+esc(report.id || "—")+"</td><td>"+esc(report.name)+"</td><td>"+sourceLink(url,"เปิดรายงาน HDC")+
+      "</td><td>"+esc(Array.from(report.dates).sort().join(", ") || "—")+"</td><td>"+esc(Array.from(report.notes).join(" · ") || "—")+"</td></tr>";
+  }).join("") : '<tr><td colspan="5" style="text-align:center">ไม่พบลิงก์รายงานสำหรับขอบเขตนี้</td></tr>';
+}
+function renderStrategic(){if(!state.strategic.length){el("#priorityGrid").innerHTML='<div class="empty" style="grid-column:1/-1">รอข้อมูลเพิ่มเติมจากชีต STRATEGIC_NEEDS</div>';return}el("#priorityGrid").innerHTML=state.strategic.map(function(r){var id=pick(r,["sn_id","id","รหัส"]),need=pick(r,["strategic_need","need","ความต้องการเชิงยุทธศาสตร์"]),evidence=pick(r,["evidence","หลักฐานสนับสนุน"]),priority=pick(r,["priority_preliminary","priority","ระดับความสำคัญเบื้องต้น"]);return'<article class="priority"><span class="status quality_check">'+esc(id||"SN")+"</span><h4>"+esc(need||"ไม่ระบุ")+"</h4><p><strong>หลักฐาน:</strong> "+esc(evidence||"รอข้อมูล")+"</p><p><strong>ระดับความสำคัญ:</strong> "+esc(priority||"ไม่ระบุ")+"</p></article>"}).join("")}
+var renderSection = {
+  areas:renderCompare, trend:renderTrend, gap:renderGap, insights:renderInsights,
+  data:renderTable, quality:renderQuality, strategic:renderStrategic
+};
+function renderAll() {
+  if (!state.loaded) return;
+  Object.keys(charts).forEach(destroy);
+  el("#dataTitle").textContent = state.view === "trend" ? "ตารางย้อนหลัง 5 ปี" : "ตารางเทียบพื้นที่";
+  el("#dataScope").textContent = state.view === "trend" ? "อำเภอแม่สะเรียง · ปีงบประมาณ 2565–2569" : "4 ระดับพื้นที่ · ปีงบประมาณ " + state.year;
+  renderSection[state.nav]();
+}
+
+/* SOURCE MANAGER */
+function sourceLink(url, label) {
+  var valid = urlOk(url);
+  return valid ? '<a href="'+esc(valid)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>' : esc(label);
+}
+function worksheetLinks(origins) {
+  if (state.source !== "Google Sheets") return esc(state.source || "ไม่มีข้อมูลที่โหลด");
+  if (!origins.length) return "ไม่มีข้อมูลในขอบเขตนี้";
+  return origins.map(function(origin) {
+    return sourceLink(workbookUrl(origin), "ดูชีต " + origin);
+  }).join(" · ");
+}
+function reportUrl(fact) {
+  var catalog = state.sources.find(function(source) { return source.id === fact.sourceId; });
+  return urlOk(fact.sourceUrl) || urlOk(catalog?.url);
+}
+function openSource() {
+  var records = selectedRecords().sort(function(a,b) {
+    return a.year-b.year || CONFIG.areas.indexOf(a.area)-CONFIG.areas.indexOf(b.area);
+  });
+  var origins = Array.from(new Set(records.map(function(fact) { return fact.origin; })));
+  var output = [["ชุดข้อมูล",worksheetLinks(origins)]];
+  records.forEach(function(fact) {
+    var caption = state.view === "trend" ? "ปี " + fact.year : fact.area + " · ปี " + fact.year;
+    var detail = [statusText(fact.status)];
+    if (fact.value != null) detail.unshift(withUnit(fact.value, fact.unit));
+    if (fact.sourceAsOf) detail.push("ประมวลผล " + fact.sourceAsOf);
+    if (fact.numerator != null && fact.denominator != null) detail.push("ตัวตั้ง " + fmt(fact.numerator) + " / ตัวหาร " + fmt(fact.denominator));
+    if (fact.note) detail.push(fact.note);
+    var link = reportUrl(fact);
+    output.push([caption, esc(detail.join(" · ")) + (link ? "<br>" + sourceLink(link, "เปิดรายงาน HDC") : "")]);
+  });
+  el("#sourceDetail").innerHTML = output.map(function(row) {
+    return "<dt>"+esc(row[0])+"</dt><dd>"+row[1]+"</dd>";
+  }).join("");
+  el("#sourceModal").classList.add("open");
+}
+
+/* EXPORT MANAGER */
+function exportRows(){return tableFacts().map(function(f){return{"ปีงบประมาณ":f.year,"ตัวชี้วัด":f.metricName,"พื้นที่":f.area,"ค่า":f.value,"หน่วย":f.unit,"สถานะ":statusText(f.status),"ตัวตั้ง":f.numerator,"ตัวหาร":f.denominator,"วันที่ประมวลผล":f.sourceAsOf,"แหล่งข้อมูล":f.sourceId,"URL รายงาน":reportUrl(f),"URL ชีต":state.source==="Google Sheets"?workbookUrl(f.origin):"","หมายเหตุ":f.note}})}
+function exportName() {
+  return state.view === "trend" ? "maesariang-health-trend-2565-2569" : "maesariang-health-areas-" + state.year;
+}
+function exportExcel(){if(typeof XLSX==="undefined"){alert("ไม่สามารถโหลดไลบรารี Excel ได้");return}var wb=XLSX.utils.book_new(),ws=XLSX.utils.json_to_sheet(exportRows());XLSX.utils.book_append_sheet(wb,ws,"ข้อมูลสถานการณ์สุขภาพ");XLSX.writeFile(wb,exportName()+".xlsx",{compression:true})}
+function exportCSV(){var rows=exportRows(),headers=Object.keys(rows[0]||{"ปีงบประมาณ":"","ตัวชี้วัด":"","พื้นที่":"","ค่า":"","หน่วย":""}),q=function(v){return'"'+String(v==null?"":v).replace(/"/g,'""')+'"'},lines=[headers.map(q)].concat(rows.map(function(r){return headers.map(function(h){return q(r[h])})})),blob=new Blob(["\uFEFF"+lines.map(function(r){return r.join(",")}).join("\r\n")],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=exportName()+".csv";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)}
+function exportPNG(id){if(!charts[id]){alert("ยังไม่มีกราฟสำหรับส่งออก");return}var a=document.createElement("a");a.href=charts[id].toBase64Image("image/png",1);a.download=id+"-"+state.year+".png";a.click()}
+
+/* UI CONTROLLER */
+function sectionMenu() {
+  var items = NAV[state.view].slice();
+  if (state.view === "trend" && state.strategic.length) items.push(["strategic","ประเด็นยุทธศาสตร์"]);
+  return items;
+}
+
+function buildNav() {
+  el("#nav").innerHTML = sectionMenu().map(function(item) {
+    return '<button type="button" class="nav-btn" data-nav="' + item[0] + '" aria-controls="' + item[0] + 'Section">' + item[1] + '</button>';
+  }).join("");
+}
+
+function switchSection(id) {
+  if (!sectionMenu().some(function(item) { return item[0] === id; })) id = state.view;
+  state.nav = id;
+  var menu = sectionMenu().map(function(item) { return item[0]; }).join(",");
+  if (el("#nav").dataset.menu !== menu) {
+    buildNav();
+    el("#nav").dataset.menu = menu;
+  }
+  all(".nav-btn").forEach(function(button) {
+    var active = button.dataset.nav === id;
+    button.classList.toggle("active", active);
+    if (active) button.setAttribute("aria-current", "true");
+    else button.removeAttribute("aria-current");
+  });
+  all(".section").forEach(function(section) {
+    section.classList.toggle("active", section.id === id + "Section");
+  });
+  el("#filters").hidden = id === "quality" || id === "strategic";
+  state.search = "";
+  el("#tableSearch").value = "";
+  renderAll();
+}
+
+function switchView(view) {
+  if (!Object.hasOwn(NAV, view) || view === state.view) return;
+  state.view = view;
+  all("[data-view]").forEach(function(button) {
+    var selected = button.dataset.view === view;
+    button.setAttribute("aria-selected", String(selected));
+    button.tabIndex = selected ? 0 : -1;
+  });
+  el("#dashboardPanel").setAttribute("aria-labelledby", view + "Tab");
+  setupFilters();
+  switchSection(view);
+}
+function handleLoad(err){progress(100,"โหลดข้อมูลไม่สำเร็จ");errorMsg(err.message+' กรุณาตรวจการเชื่อมต่อและสิทธิ์อ่าน Google Sheets');el("#dataState").innerHTML='<i class="fa-solid fa-triangle-exclamation"></i> รอไฟล์สรุป';state.loaded=true;state.source='';state.facts=[];state.metrics=[];state.sources=[];state.strategic=[];setupFilters();switchSection(state.nav);setTimeout(function(){el("#loadPanel").hidden=true},800)}
+
+/* ADMIN EXCEL IMPORT */
+var admin = {email:"",maxBytes:0,initialized:false,opening:false,upload:null};
+
+function adminMessage(text) {
+  el("#adminStatus").textContent = text;
+}
+
+async function adminRequest(action, options) {
+  var response = await fetch("/api/admin/" + action, {credentials:"same-origin",cache:"no-store",...options});
+  if (!response.headers.get("Content-Type")?.includes("application/json")) {
+    throw new Error("กรุณาเปิด Dashboard ผ่านเซิร์ฟเวอร์ที่ตั้งค่าการนำเข้า Excel");
+  }
+  var result = await response.json();
+  if (!response.ok) {
+    var error = new Error(result.error || "ดำเนินการไม่สำเร็จ");
+    error.status = response.status;
+    throw error;
+  }
+  return result;
+}
+
+function showAdminSession(email) {
+  admin.email = email || "";
+  el("#adminImport").hidden = !admin.email;
+  el("#adminLogout").hidden = !admin.email;
+  el("#googleSignIn").hidden = Boolean(admin.email) || !el("#adminRetry").hidden;
+  if (admin.email) {
+    el("#adminRetry").hidden = true;
+    adminMessage("ลงชื่อเข้าใช้เป็น " + admin.email + " · รองรับ .xlsx และ .xls สูงสุด 8 MB");
+  }
+}
+
+function loadGoogleSignIn() {
+  if (window.google?.accounts?.id) return Promise.resolve();
+  return new Promise(function(resolve, reject) {
+    var script = document.createElement("script");
+    script.src = "https://accounts.google.com/gsi/client";
+    script.async = true;
+    script.onload = resolve;
+    script.onerror = function() { reject(new Error("โหลดบริการลงชื่อเข้าใช้ของ Google ไม่สำเร็จ")); };
+    document.head.appendChild(script);
+  });
+}
+
+async function startAdminSignIn() {
+  if (admin.initialized) return;
+  await loadGoogleSignIn();
+  var challenge = await adminRequest("challenge", {method:"POST"});
+  window.google.accounts.id.initialize({
+    client_id:challenge.clientId,
+    nonce:challenge.nonce,
+    auto_select:false,
+    callback:async function(result) {
+      adminMessage("กำลังตรวจบัญชี Gmail…");
+      try {
+        var session = await adminRequest("login", {
+          method:"POST", headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({credential:result.credential})
+        });
+        showAdminSession(session.email);
+      } catch (error) {
+        el("#googleSignIn").hidden = true;
+        el("#adminRetry").hidden = false;
+        adminMessage(error.message);
+      }
+    }
+  });
+  window.google.accounts.id.renderButton(el("#googleSignIn"), {theme:"outline",size:"large",text:"signin_with"});
+  admin.initialized = true;
+  adminMessage("ลงชื่อเข้าใช้ด้วย Gmail ที่ได้รับสิทธิ์นำเข้า Excel");
+}
+
+async function toggleAdminPanel() {
+  var panel = el("#adminPanel");
+  panel.hidden = !panel.hidden;
+  el("#adminToggle").setAttribute("aria-expanded", String(!panel.hidden));
+  if (panel.hidden || admin.opening) return;
+  if (location.protocol === "file:") {
+    adminMessage("เปิดดู Dashboard ได้จากไฟล์นี้ การนำเข้า Excel ใช้ได้ผ่านเซิร์ฟเวอร์ Dashboard ที่ตั้งค่า Google Sign-In");
+    return;
+  }
+  admin.opening = true;
+  try {
+    var session = await adminRequest("session");
+    admin.maxBytes = session.maxImportBytes;
+    showAdminSession(session.email);
+    if (!session.email && state.source.startsWith("Excel: ")) {
+      returnToGoogleData();
+      return;
+    }
+    if (!session.enabled) {
+      adminMessage("ยังไม่ได้ตั้งค่า Google Client ID และรายชื่อ Gmail แอดมินบนเซิร์ฟเวอร์");
+    } else if (!session.email) {
+      if (admin.initialized && el("#adminRetry").hidden) el("#googleSignIn").hidden = false;
+      await startAdminSignIn();
+    }
+  } catch (error) {
+    adminMessage(error.message);
+  } finally {
+    admin.opening = false;
+  }
+}
+
+function returnToGoogleData() {
+  if (state.source.startsWith("Excel: ")) location.reload();
+}
+
+async function importAdminExcel(file) {
+  if (!admin.email || admin.upload) return;
+  if (!/\.(xlsx|xls)$/i.test(file.name) || file.size > admin.maxBytes) {
+    adminMessage("กรุณาเลือกไฟล์ .xlsx หรือ .xls ขนาดไม่เกิน 8 MB");
+    return;
+  }
+  var upload = new AbortController();
+  admin.upload = upload;
+  el("#adminImport").disabled = true;
+  adminMessage("กำลังตรวจสิทธิ์และอ่านไฟล์ Excel…");
+  try {
+    var result = await adminRequest("import", {
+      method:"POST", headers:{"Content-Type":"application/octet-stream"}, body:file, signal:upload.signal
+    });
+    if (!upload.signal.aborted && admin.email) {
+      dataLoadId++;
+      clearError();
+      state.raw = result.sheets;
+      prepare("Excel: " + file.name);
+      adminMessage("นำเข้าไฟล์ " + file.name + " แล้ว ข้อมูลนี้แสดงเฉพาะในหน้านี้");
+    }
+  } catch (error) {
+    if (!upload.signal.aborted) {
+      if (error.status === 401) {
+        showAdminSession("");
+        el("#googleSignIn").hidden = true;
+        el("#adminRetry").hidden = false;
+        returnToGoogleData();
+      }
+      adminMessage(error.message);
+    }
+  } finally {
+    admin.upload = null;
+    el("#adminImport").disabled = false;
+  }
+}
+
+async function logoutAdmin() {
+  admin.upload?.abort();
+  try {
+    await adminRequest("logout", {method:"POST"});
+    window.google?.accounts?.id?.disableAutoSelect();
+    showAdminSession("");
+    el("#googleSignIn").hidden = true;
+    el("#adminRetry").hidden = false;
+    adminMessage("ออกจากระบบแอดมินแล้ว");
+    returnToGoogleData();
+  } catch (error) {
+    adminMessage(error.message);
+  }
+}
+function bind(){
+ el("#viewTabs").addEventListener("click",function(event) {
+   var button = event.target.closest("[data-view]");
+   if (button) switchView(button.dataset.view);
+ });
+ el("#viewTabs").addEventListener("keydown",function(event) {
+   if (!["ArrowLeft","ArrowRight","Home","End"].includes(event.key)) return;
+   event.preventDefault();
+   var view = event.key === "Home" ? "areas" : event.key === "End" ? "trend" : state.view === "areas" ? "trend" : "areas";
+   switchView(view);
+   el("#" + view + "Tab").focus();
+ });
+ el("#nav").addEventListener("click",function(event) {
+   var button = event.target.closest("[data-nav]");
+   if (button) switchSection(button.dataset.nav);
+ });
+ el("#yearFilter").addEventListener("change",function(event) {
+   state.year = Number(event.target.value);
+   refreshCategories();
+   refreshMetrics();
+   renderAll();
+ });
+ el("#categoryFilter").addEventListener("change",function(event) {
+   state.category = event.target.value;
+   refreshMetrics();
+   renderAll();
+ });
+ el("#metricFilter").addEventListener("change",function(event) {
+   state.metric = event.target.value;
+   renderAll();
+ });
+ el("#resetBtn").addEventListener("click",function() {
+   if (state.view === "areas") state.year = CONFIG.defaultYear;
+   state.category = "all";
+   state.metric = "";
+   state.search = "";
+   el("#tableSearch").value = "";
+   setupFilters();
+   renderAll();
+ });
+ el("#refreshBtn").addEventListener("click",function(){loadGoogle().catch(handleLoad)});
+ el("#adminToggle").addEventListener("click",toggleAdminPanel);
+ el("#adminRetry").addEventListener("click",function(){location.reload()});
+ el("#adminLogout").addEventListener("click",logoutAdmin);
+ el("#adminImport").addEventListener("click",function(){if(admin.email)el("#fileInput").click()});
+ el("#fileInput").addEventListener("change",function(e){var file=e.target.files[0];if(file)importAdminExcel(file);e.target.value=""});
+ el("#printBtn").addEventListener("click",function(){window.print()});
+ el("#excelBtn").addEventListener("click",exportExcel);el("#tableExcelBtn").addEventListener("click",exportExcel);el("#csvBtn").addEventListener("click",exportCSV);el("#tableCsvBtn").addEventListener("click",exportCSV);
+ el("#tableSearch").addEventListener("input",function(e){state.search=e.target.value;renderTable()});
+ el("#dataTable thead").addEventListener("click",function(e){var h=e.target.closest("[data-sort]");if(!h)return;var k=h.dataset.sort;state.sort={key:k,dir:state.sort.key===k?-state.sort.dir:1};renderTable()});
+ document.addEventListener("click",function(e){if(e.target.closest(".source-action"))openSource();var p=e.target.closest("[data-png]");if(p)exportPNG(p.dataset.png)});
+ el("#closeModal").addEventListener("click",function(){el("#sourceModal").classList.remove("open")});el("#sourceModal").addEventListener("click",function(e){if(e.target.id==="sourceModal")e.currentTarget.classList.remove("open")});document.addEventListener("keydown",function(e){if(e.key==="Escape")el("#sourceModal").classList.remove("open")})
+}
+document.addEventListener("DOMContentLoaded",function(){if(typeof Chart!=="undefined"&&typeof ChartDataLabels!=="undefined")Chart.register(ChartDataLabels);setupFilters();switchSection(state.nav);bind();loadGoogle().catch(handleLoad)});
+</script>
+</body>
+</html>
