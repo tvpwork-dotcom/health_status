@@ -152,7 +152,7 @@ var CONFIG = {
   tabs:{KPI_FACT:"1295501509",RANK_FACT:"1815666960"},
   years:[2565,2566,2567,2568,2569],
   defaultYear:2569,
-  defaultAreaMetric:"POP_HDC",
+  defaultMetric:"POP_HDC",
   areas:["ประเทศ","เขตสุขภาพที่ 1","จังหวัดแม่ฮ่องสอน","อำเภอแม่สะเรียง"],
   colors:["#94A3B8","#0EA5E9","#14B8A6","#1D4ED8"]
 };
@@ -165,6 +165,7 @@ var NAV = {
   trend: [["trend","กราฟแนวโน้ม 5 ปี"],["insights","ข้อสังเกตแนวโน้ม"],["data","ตารางย้อนหลัง 5 ปี"],["quality","คุณภาพและแหล่งข้อมูล"]]
 };
 var state={raw:{},source:"",facts:[],metrics:[],sources:[],strategic:[],view:"areas",nav:"areas",year:CONFIG.defaultYear,category:"all",metric:"",search:"",sort:{key:"year",dir:1},loaded:false};
+var metricByView = {areas:"",trend:""};
 var charts={};
 
 /* UTILITIES */
@@ -570,9 +571,9 @@ function refreshCategories() {
 
 function defaultChartMetric(options) {
   var trend = state.view === "trend";
-  if (!trend && state.year === CONFIG.defaultYear && state.category === "all" &&
-      options.some(function(option) { return option[0] === CONFIG.defaultAreaMetric; })) {
-    return CONFIG.defaultAreaMetric;
+  if ((trend || state.year === CONFIG.defaultYear) && state.category === "all" &&
+      options.some(function(option) { return option[0] === CONFIG.defaultMetric; })) {
+    return CONFIG.defaultMetric;
   }
   var recordsFor = trend ? trendRecords : comparisonRecords;
   var best = {id:"",coverage:0,priority:-1,volume:-1};
@@ -854,7 +855,9 @@ function switchSection(id) {
 
 function switchView(view) {
   if (!Object.hasOwn(NAV, view) || view === state.view) return;
+  metricByView[state.view] = state.metric;
   state.view = view;
+  state.metric = metricByView[view];
   all("[data-view]").forEach(function(button) {
     var selected = button.dataset.view === view;
     button.setAttribute("aria-selected", String(selected));
