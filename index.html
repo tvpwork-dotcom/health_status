@@ -778,9 +778,8 @@ function sourceLink(url, label) {
 function worksheetLinks(origins) {
   if (state.source !== "Google Sheets") return esc(state.source || "ไม่มีข้อมูลที่โหลด");
   if (!origins.length) return "ไม่มีข้อมูลในขอบเขตนี้";
-  return origins.map(function(origin) {
-    return sourceLink(workbookUrl(origin), "ดูชีต " + origin);
-  }).join(" · ");
+  // ไม่แสดงลิงก์ไปยัง Google Sheets ต้นทางบนหน้าเว็บสาธารณะ
+  return "ข้อมูลจาก Google Sheets: " + origins.map(esc).join(", ");
 }
 function reportUrl(fact) {
   var catalog = state.sources.find(function(source) { return source.id === fact.sourceId; });
@@ -809,7 +808,7 @@ function openSource() {
 }
 
 /* EXPORT MANAGER */
-function exportRows(){return tableFacts().map(function(f){return{"ปีงบประมาณ":f.year,"ตัวชี้วัด":f.metricName,"พื้นที่":f.area,"ค่า":f.value,"หน่วย":f.unit,"สถานะ":statusText(f.status),"ตัวตั้ง":f.numerator,"ตัวหาร":f.denominator,"วันที่ประมวลผล":f.sourceAsOf,"แหล่งข้อมูล":f.sourceId,"URL รายงาน":reportUrl(f),"URL ชีต":state.source==="Google Sheets"?workbookUrl(f.origin):"","หมายเหตุ":f.note}})}
+function exportRows(){return tableFacts().map(function(f){return{"ปีงบประมาณ":f.year,"ตัวชี้วัด":f.metricName,"พื้นที่":f.area,"ค่า":f.value,"หน่วย":f.unit,"สถานะ":statusText(f.status),"ตัวตั้ง":f.numerator,"ตัวหาร":f.denominator,"วันที่ประมวลผล":f.sourceAsOf,"แหล่งข้อมูล":f.sourceId,"URL รายงาน":reportUrl(f),"หมายเหตุ":f.note}})}
 function exportName() {
   return state.view === "trend" ? "maesariang-health-trend-2565-2569" : "maesariang-health-areas-" + state.year;
 }
