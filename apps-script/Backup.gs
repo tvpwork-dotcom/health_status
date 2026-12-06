@@ -24,7 +24,11 @@ function auditWorkbook_(config) {
     page = response.nextPageToken;
   } while (page);
   if (!owner) throw new Error('ไม่สามารถยืนยันสิทธิ์เข้าถึงไฟล์สำรอง');
-  return SpreadsheetApp.openById(config.auditId);
+  return Sheets.Spreadsheets.get(config.auditId, { fields: 'sheets(properties(sheetId,title))' }).sheets || [];
+}
+
+function auditRows_(config, range, render = 'UNFORMATTED_VALUE') {
+  return Sheets.Spreadsheets.Values.get(config.auditId, range, { valueRenderOption: render }).values || [];
 }
 
 function rowData_(values) {
@@ -38,19 +42,19 @@ function storedText_(value) {
 }
 
 function auditBeforeWrite_(config, before, after, operation) {
-  const book = auditWorkbook_(config);
-  const log = book.getSheetByName('IMPORT_LOG');
-  if (log && JSON.stringify(log.getRange(1, 1, 1, LOG_COLUMNS.length).getValues()[0]) !== JSON.stringify(LOG_COLUMNS)) {
+  const sheets = auditWorkbook_(config);
+  const log = sheets.find(sheet => sheet.properties.title === 'IMPORT_LOG');
+  if (log && JSON.stringify(auditRows_(config, 'IMPORT_LOG!A1:L1')[0]) !== JSON.stringify(LOG_COLUMNS)) {
     throw new Error('หัวคอลัมน์ IMPORT_LOG ไม่ถูกต้อง');
   }
-  const used = new Set(book.getSheets().map(sheet => sheet.getSheetId()));
+  const used = new Set(sheets.map(sheet => sheet.properties.sheetId));
   function freeId() {
     let id;
     do { id = Number.parseInt(Utilities.getUuid().slice(0, 7), 16); } while (!id || used.has(id));
     used.add(id);
     return id;
   }
-  const logId = log ? log.getSheetId() : freeId();
+  const logId = log ? log.properties.sheetId : freeId();
   const backupSheetId = freeId();
   const backupId = 'BACKUP_' + operation.id.replace(/-/g, '');
   const backup = [storedText_({
@@ -81,13 +85,12 @@ function auditBeforeWrite_(config, before, after, operation) {
 }
 
 function writeState_(config, operation, status, message) {
-  const log = SpreadsheetApp.openById(config.auditId).getSheetByName('IMPORT_LOG');
-  const ids = log.getRange(2, 1, log.getLastRow() - 1, 1).getValues();
-  const start = ids.findIndex(item => item[0] === operation.id);
-  if (start < 0) throw new Error('ไม่พบรายการที่ต้องบันทึกผลใน IMPORT_LOG');
-  const rows = ids.slice(start).filter(item => item[0] === operation.id).length;
-  log.getRange(start + 2, 10, rows, 2).setValues(Array.from({ length: rows }, () => [status, message]));
-  SpreadsheetApp.flush();
+  const ids = auditRows_(config, 'IMPORT_LOG!A2:A');
+  const data = ids.flatMap((row, i) => row[0] === operation.id
+    ? [{ range: 'IMPORT_LOG!J' + (i + 2) + ':K' + (i + 2), values: [[status, message]] }]
+    : []);
+  if (!data.length) throw new Error('ไม่พบรายการที่ต้องบันทึกผลใน IMPORT_LOG');
+  Sheets.Spreadsheets.Values.batchUpdate({ valueInputOption: 'RAW', data }, config.auditId);
 }
 
 function sourceWriteRequests_(before, after) {
@@ -152,10 +155,10 @@ function importHistory(token) {
   requireAdmin_(token);
   const config = settings_();
   if (!config.auditId) return [];
-  const log = auditWorkbook_(config).getSheetByName('IMPORT_LOG');
-  if (!log || log.getLastRow() < 2) return [];
-  const count = Math.min(100, log.getLastRow() - 1);
-  return log.getRange(log.getLastRow() - count + 1, 1, count, LOG_COLUMNS.length).getDisplayValues().reverse();
+  const log = auditWorkbook_(config).some(sheet => sheet.properties.title === 'IMPORT_LOG');
+  if (!log) return [];
+  return auditRows_(config, 'IMPORT_LOG!A2:L', 'FORMATTED_VALUE').slice(-100).reverse()
+    .map(row => LOG_COLUMNS.map((_, i) => row[i] ?? ''));
 }
 
 function rollbackImport(token, backupId, confirmed) {
@@ -166,9 +169,9 @@ function rollbackImport(token, backupId, confirmed) {
   }
   return withImportLock_(() => {
     const email = requireAdmin_(token);
-    const backup = auditWorkbook_(config).getSheetByName(backupId);
+    const backup = auditWorkbook_(config).some(sheet => sheet.properties.title === backupId);
     if (!backup) throw new Error('ไม่พบข้อมูลสำรอง');
-    const data = backup.getRange(1, 1, backup.getLastRow(), 1).getValues().flat();
+    const data = auditRows_(config, backupId + '!A:A').flat();
     const metadata = JSON.parse(data[0]);
     if (metadata.sourceId !== config.sourceId || !metadata.sheets.length ||
         metadata.sheets.some(sheet => !Object.hasOwn(SHEET_COLUMNS, sheet.name))) throw new Error('ข้อมูลสำรองไม่ตรงกับไฟล์ต้นทาง');

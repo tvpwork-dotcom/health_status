@@ -42,6 +42,9 @@ function harness({ enabled = true, shared = false } = {}) {
   const properties = { ADMIN_EMAILS: admin, SPREADSHEET_ID: sourceId, AUDIT_SPREADSHEET_ID: auditId, ENABLE_SHEET_UPDATES: String(enabled) };
   const sheets = {
     get(id, opts) {
+      if (id === auditId) {
+        return { sheets: [...audit].map(([title, sheet]) => ({ properties: { title, sheetId: sheet.id } })) };
+      }
       assert.equal(id, sourceId);
       assert.equal([...opts.fields].filter(c => c === '(').length, [...opts.fields].filter(c => c === ')').length);
       return { sheets: opts.ranges.map(range => {
@@ -50,6 +53,23 @@ function harness({ enabled = true, shared = false } = {}) {
         return { properties: { sheetId: tab.id, title, gridProperties: { rowCount: 100 } },
           data: [{ rowData: tab.rows.map(row => ({ values: row.map(wrap) })) }] };
       }) };
+    },
+    Values: {
+      get(id, range) {
+        assert.equal(id, auditId);
+        const [, title, startColumn, startRow, endColumn, endRow] = /^(\w+)!([A-Z])(\d*):([A-Z])(\d*)$/.exec(range);
+        const rows = audit.get(title).rows;
+        return { values: rows.slice(Number(startRow || 1) - 1, Number(endRow || rows.length))
+          .map(row => row.slice(startColumn.charCodeAt(0) - 65, endColumn.charCodeAt(0) - 64)) };
+      },
+      batchUpdate({ valueInputOption, data }, id) {
+        assert.equal(id, auditId);
+        assert.equal(valueInputOption, 'RAW');
+        for (const { range, values } of data) {
+          const row = Number(/^IMPORT_LOG!J(\d+):K\d+$/.exec(range)[1]);
+          audit.get('IMPORT_LOG').rows[row - 1].splice(9, 2, ...values[0]);
+        }
+      }
     },
     batchUpdate({ requests }, id) {
       if (id === auditId) {
@@ -77,15 +97,6 @@ function harness({ enabled = true, shared = false } = {}) {
       if (onWrite === 'after') throw new Error('simulated timeout after commit');
     }
   };
-  function auditSheet(sheet) {
-    return { getSheetId: () => sheet.id, getLastRow: () => sheet.rows.length,
-      getRange(row, column, height, width) {
-        const get = () => sheet.rows.slice(row - 1, row + height - 1).map(cells => cells.slice(column - 1, column + width - 1));
-        return { getValues: get, getDisplayValues: get, setValues(values) {
-          for (let r = 0; r < height; r++) sheet.rows[row + r - 1].splice(column - 1, width, ...values[r]);
-        } };
-      } };
-  }
   const context = createContext({ XLSX, Date, Uint8Array,
     Session: { getActiveUser: () => ({ getEmail: () => identity }) },
     CacheService: { getUserCache: () => ({ get: key => cache.get(key), put: (key, value) => cache.set(key, value),
@@ -97,11 +108,7 @@ function harness({ enabled = true, shared = false } = {}) {
     Sheets: { Spreadsheets: sheets },
     LockService: { getScriptLock: () => ({ tryLock: () => (locked = true), releaseLock: () => { locked = false; } }) },
     Drive: { Files: { get: () => ({ mimeType: 'application/vnd.google-apps.spreadsheet' }) },
-      Permissions: { list: () => ({ permissions: [{ type: 'user', role: 'owner', emailAddress: admin }, ...(shared ? [{ type: 'anyone' }] : [])] }) } },
-    SpreadsheetApp: { flush() {}, openById(id) {
-      assert.equal(id, auditId);
-      return { getSheets: () => [...audit.values()].map(auditSheet), getSheetByName: name => audit.has(name) ? auditSheet(audit.get(name)) : null };
-    } }
+      Permissions: { list: () => ({ permissions: [{ type: 'user', role: 'owner', emailAddress: admin }, ...(shared ? [{ type: 'anyone' }] : [])] }) } }
   });
   runInContext(contents, context);
   return { app: context, source, audit, identity: value => { identity = value; }, fail: where => { onWrite = where; }, writes: () => sourceWrites };
