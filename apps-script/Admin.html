@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <base target="_top">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap">
+  <style>
+    :root{color-scheme:light;font:16px 'Noto Sans Thai',sans-serif;color:#172b49;background:#f1f6ff}
+    *{box-sizing:border-box}body{margin:0;padding:clamp(12px,3vw,32px)}main{max-width:1260px;margin:auto}
+    [hidden]{display:none!important}header,.card{border-radius:16px;padding:clamp(16px,3vw,28px);margin-bottom:16px}
+    header{background:linear-gradient(110deg,#1d4ed8,#0284c7 60%,#14b8a6);color:white}
+    header p,h1{margin:0}header h1,h2{font-family:Sarabun,sans-serif}h2,h3{margin:0 0 8px}
+    .card{background:white;border:1px solid #dce8f8;box-shadow:0 8px 22px #15385812}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.split{justify-content:space-between}
+    button,.button{font-size:.9rem;font-family:inherit;font-weight:700;color:#18429b;background:#edf4ff;border:1px solid #bdd3f8;border-radius:9px;padding:8px 14px;text-decoration:none;cursor:pointer}
+    button.primary{background:#1d4ed8;color:#fff;border-color:#1d4ed8}button:disabled{opacity:.53;cursor:default}
+    .drop{padding:20px;border:2px dashed #9bb8ea;border-radius:12px;background:#f6faff;text-align:center}
+    .drop.over{background:#e0ecff;border-color:#1d4ed8}.drop p{margin:0 0 10px}
+    #status{min-height:24px;margin:12px 0 0}.error{color:#a61e28}.success{color:#176744}progress{width:100%;margin-top:8px;accent-color:#1d4ed8}
+    .table-wrap{max-height:390px;overflow:auto;border:1px solid #dce8f8;border-radius:10px;margin:8px 0 16px}
+    table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{padding:8px;text-align:left;border-bottom:1px solid #e3edf9;white-space:nowrap;vertical-align:top}
+    th{background:#edf4ff;position:sticky;top:0}td:nth-child(odd){background:#fbfdff}
+    iframe{border:1px solid #dce8f8;border-radius:10px;width:100%;height:780px;background:#f4f8ff}
+    dialog{max-width:min(92vw,540px);border:1px solid #dce8f8;border-radius:16px;padding:22px;color:inherit}
+    dialog::backdrop{background:#132b5088}@media(max-width:600px){header h1{font-size:1.55rem}iframe{height:650px}.card{padding:14px}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p>โรงพยาบาลแม่สะเรียง · งานยุทธศาสตร์</p>
+    <h1>ศูนย์จัดการนำเข้า Excel</h1>
+  </header>
+  <section class="card" aria-labelledby="profile-title">
+    <div class="row split">
+      <div><h2 id="profile-title">บัญชีแอดมิน</h2><span id="profile"><?= initialError || 'กำลังตรวจบัญชี Google…' ?></span></div>
+      <div class="row">
+        <a class="button" href="<?= dashboardUrl ?>" rel="noopener">กลับไป Dashboard</a>
+        <button id="signIn" type="button" hidden>ลงชื่อเข้าใช้ด้วย Google</button>
+        <button id="logout" type="button" hidden>ออกจากระบบ</button>
+      </div>
+    </div>
+  </section>
+  <? if (!initialError) { ?>
+  <section id="importCard" class="card" aria-labelledby="import-title" hidden>
+    <h2 id="import-title">ตรวจไฟล์ Excel</h2>
+    <div id="drop" class="drop">
+      <p>ลากไฟล์ .xlsx หรือ .xls มาวางที่นี่ ขนาดสูงสุด 8 MB</p>
+      <button id="choose" type="button" class="primary">เลือกไฟล์ Excel</button>
+      <input type="file" accept=".xlsx,.xls" id="file" hidden>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <progress id="progress" aria-label="ความคืบหน้าการนำเข้า" hidden></progress>
+  </section>
+  <section id="preview" class="card" aria-labelledby="preview-title" hidden>
+    <h2 id="preview-title">ตัวอย่างก่อนนำเข้า</h2>
+    <p id="validationSummary"></p>
+    <ul id="validationIssues"></ul>
+    <div id="previewTables"></div>
+    <div class="row">
+      <button id="showDashboard" type="button" hidden>ดู Dashboard จาก Excel</button>
+      <button id="commit" type="button" class="primary" hidden>อัปเดต Google Sheets</button>
+      <button id="cancel" type="button">ยกเลิกและกลับไปดูข้อมูล Google Sheets</button>
+    </div>
+  </section>
+  <section id="dashboardPreview" class="card" aria-labelledby="dashboard-title" hidden>
+    <h2 id="dashboard-title">ตัวอย่าง Dashboard จาก Excel</h2>
+    <div id="frameHolder"></div>
+  </section>
+  <section id="history" class="card" aria-labelledby="history-title" hidden>
+    <div class="row split"><h2 id="history-title">ประวัติการนำเข้า</h2><button id="refreshHistory" type="button">โหลดประวัติใหม่</button></div>
+    <div id="historyTable"></div>
+  </section>
+  <dialog id="confirmDialog">
+    <form method="dialog">
+      <h2 id="confirmTitle"></h2>
+      <p id="confirmText"></p>
+      <div class="row">
+        <button value="cancel" autofocus>ยกเลิก</button>
+        <button value="confirm" class="primary">ยืนยัน</button>
+      </div>
+    </form>
+  </dialog>
+  <? } ?>
+</main>
+<? if (!initialError) { ?>
+<script>
+  const dashboardMarkup = <?!= dashboardJson ?>;
+  const publicDashboard = document.querySelector('a.button').href;
+  const byId = id => document.getElementById(id);
+  let session = null;
+  let upload = null;
+  let preview = null;
+  let busy = false;
+  let previewFrame = null;
+  let confirmAction = null;
+
+  function rpc(name, ...args) {
+    return new Promise((resolve, reject) => google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[name](...args));
+  }
+
+  function status(message, tone = '') {
+    byId('status').textContent = message;
+    byId('status').className = tone;
+  }
+
+  function workflow(active) {
+    busy = active;
+    byId('progress').hidden = !active;
+    byId('progress').removeAttribute('value');
+    for (const id of ['choose', 'commit', 'cancel', 'showDashboard', 'logout', 'refreshHistory']) byId(id).disabled = active;
+    byId('historyTable').querySelectorAll('button').forEach(button => { button.disabled = active; });
+  }
+
+  function clearPreview() {
+    upload = null;
+    preview = null;
+    previewFrame = null;
+    byId('file').value = '';
+    byId('preview').hidden = true;
+    byId('dashboardPreview').hidden = true;
+    byId('frameHolder').replaceChildren();
+    byId('previewTables').replaceChildren();
+    byId('validationIssues').replaceChildren();
+    byId('validationSummary').textContent = '';
+  }
+
+  function table(headers, rows, action) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'table-wrap';
+    const table = document.createElement('table');
+    const heading = table.createTHead().insertRow();
+    for (const name of headers) {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = name;
+      heading.append(th);
+    }
+    const body = table.createTBody();
+    for (const values of rows) {
+      const row = body.insertRow();
+      for (const value of values) row.insertCell().textContent = value == null ? '—' : value;
+      if (action) {
+        const cell = row.insertCell();
+        if (values[9] === 'SUCCESS' && session.sheetUpdates) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = 'คืนข้อมูล';
+          button.disabled = busy;
+          button.addEventListener('click', () => action(values[11]));
+          cell.append(button);
+        }
+      }
+    }
+    wrapper.append(table);
+    return wrapper;
+  }
+
+  async function loadHistory() {
+    const box = byId('historyTable');
+    try {
+      const rows = await rpc('importHistory', session.token);
+      if (!session) return;
+      const heads = ['รหัสนำเข้า','วันเวลา','แอดมิน','ไฟล์','ขนาด (ไบต์)','ชีต','แถวเดิม','แถวใหม่','โหมด','สถานะ','รายละเอียด','รหัสสำรอง','จัดการ'];
+      if (rows.length) box.replaceChildren(table(heads, rows, confirmRollback));
+      else box.textContent = 'ยังไม่มีประวัติการบันทึก';
+    } catch (error) {
+      if (session) box.textContent = error.message;
+    }
+  }
+
+  async function start() {
+    byId('signIn').hidden = true;
+    byId('profile').textContent = 'กำลังตรวจบัญชี Google…';
+    try {
+      session = await rpc('startAdminSession');
+      byId('profile').textContent = 'ลงชื่อเข้าใช้เป็น ' + session.email;
+      for (const id of ['logout','importCard','history']) byId(id).hidden = false;
+      await loadHistory();
+    } catch (error) {
+      byId('profile').textContent = error.message;
+      byId('signIn').hidden = false;
+    }
+  }
+
+  function renderPreview(result) {
+    byId('preview').hidden = false;
+    byId('showDashboard').hidden = Boolean(result.issueCount);
+    byId('commit').hidden = !result.canCommit;
+    if (result.issueCount) {
+      byId('validationSummary').textContent = 'พบข้อผิดพลาด ' + result.issueCount + ' รายการ กรุณาแก้ไฟล์แล้วตรวจใหม่';
+      for (const message of result.issues) {
+        const item = document.createElement('li');
+        item.textContent = message;
+        byId('validationIssues').append(item);
+      }
+      return;
+    }
+    byId('validationSummary').textContent = result.fileName + ' ผ่านการตรวจสอบ' +
+      (!session.sheetUpdates ? ' · เปิดใช้งานเฉพาะดูตัวอย่าง' : result.canCommit ? '' : ' · ข้อมูลตรงกับ Google Sheets');
+    for (const tab of result.tabs) {
+      const title = document.createElement('h3');
+      title.textContent = tab.name + ' · เดิม ' + tab.oldCount + ' แถว · ใหม่ ' + tab.rows.length + ' แถว';
+      byId('previewTables').append(title, table(tab.columns, tab.rows.slice(0, 20)));
+      if (tab.rows.length > 20) {
+        const note = document.createElement('p');
+        note.textContent = 'แสดงตัวอย่าง 20 แถวแรก';
+        byId('previewTables').append(note);
+      }
+    }
+  }
+
+  function setFrame(title) {
+    const node = document.createElement('iframe');
+    node.title = title;
+    byId('frameHolder').replaceChildren(node);
+    byId('dashboard-title').textContent = title;
+    byId('dashboardPreview').hidden = false;
+    return node;
+  }
+
+  function liveDashboard() {
+    const url = new URL(publicDashboard);
+    url.searchParams.set('refresh', Date.now());
+    setFrame('Dashboard จาก Google Sheets').src = url.href;
+  }
+
+  byId('showDashboard').addEventListener('click', () => {
+    if (!preview || preview.issueCount) return;
+    previewFrame = setFrame('ตัวอย่าง Dashboard จาก Excel');
+    previewFrame.setAttribute('sandbox', 'allow-scripts allow-downloads allow-popups');
+    previewFrame.srcdoc = dashboardMarkup;
+  });
+
+  window.addEventListener('message', event => {
+    if (!preview || event.source !== previewFrame?.contentWindow || event.data?.type !== 'maesariang-preview-ready') return;
+    const sheets = {};
+    for (const tab of preview.tabs) sheets[tab.name] = tab.rows.map(row => Object.fromEntries(tab.columns.map((name, i) => [name, row[i]])));
+    previewFrame.contentWindow.postMessage({ type: 'maesariang-excel-preview', sheets, fileName: preview.fileName }, '*');
+  });
+
+  function readFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onprogress = event => {
+        if (!event.lengthComputable) return;
+        byId('progress').max = event.total;
+        byId('progress').value = event.loaded;
+      };
+      reader.onload = () => resolve({ name: file.name, base64: String(reader.result).split(',', 2)[1] });
+      reader.onerror = () => reject(new Error('อ่านไฟล์จากเครื่องไม่สำเร็จ'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function inspectFile(file) {
+    if (!file || busy || !session) return;
+    clearPreview();
+    if (!/\.(xlsx|xls)$/i.test(file.name) || !file.size || file.size > session.maxBytes) {
+      status('กรุณาเลือกไฟล์ .xlsx หรือ .xls ที่มีขนาดไม่เกิน 8 MB', 'error');
+      return;
+    }
+    workflow(true);
+    try {
+      status('กำลังอ่านไฟล์…');
+      upload = await readFile(file);
+      byId('progress').removeAttribute('value');
+      status('กำลังตรวจไฟล์และเทียบกับโครงสร้าง Google Sheets…');
+      preview = await rpc('previewExcel', session.token, upload);
+      if (preview.issueCount) upload = null;
+      renderPreview(preview);
+      status(preview.issueCount ? 'ไฟล์ไม่ผ่านการตรวจสอบ' : 'พร้อมดูตัวอย่างข้อมูล', preview.issueCount ? 'error' : 'success');
+    } catch (error) {
+      clearPreview();
+      status(error.message, 'error');
+    } finally { workflow(false); }
+  }
+
+  function confirm(title, text, action) {
+    confirmAction = action;
+    byId('confirmTitle').textContent = title;
+    byId('confirmText').textContent = text;
+    byId('confirmDialog').returnValue = 'cancel';
+    byId('confirmDialog').showModal();
+  }
+
+  async function save(mode, backupId) {
+    workflow(true);
+    status(mode === 'ROLLBACK' ? 'กำลังคืนข้อมูลจากสำเนา…' : 'กำลังสำรองและอัปเดต Google Sheets…');
+    try {
+      const result = mode === 'ROLLBACK' ? await rpc('rollbackImport', session.token, backupId, true) :
+        await rpc('commitExcel', session.token, preview.id, upload, true);
+      clearPreview();
+      status((mode === 'ROLLBACK' ? 'คืนข้อมูลสำเร็จ' : 'อัปเดต Google Sheets สำเร็จ') + ' · ' + (result.warning || 'รหัสสำรอง ' + result.backupId),
+        result.warning ? 'error' : 'success');
+      liveDashboard();
+    } catch (error) { status(error.message, 'error'); }
+    finally { workflow(false); await loadHistory(); }
+  }
+
+  function confirmRollback(backupId) {
+    confirm('คืนข้อมูลจากสำเนา', 'ระบบจะสำรองข้อมูลปัจจุบัน แล้วคืนข้อมูลจาก ' + backupId, () => save('ROLLBACK', backupId));
+  }
+
+  byId('confirmDialog').addEventListener('close', event => {
+    if (event.currentTarget.returnValue === 'confirm' && confirmAction) confirmAction();
+    confirmAction = null;
+  });
+  byId('commit').addEventListener('click', () => {
+    if (!preview?.canCommit || !upload) return;
+    const names = preview.tabs.map(tab => tab.name).join(' และ ');
+    confirm('ยืนยันการอัปเดต Google Sheets', 'ระบบจะสำรองและแทนที่แถวข้อมูลใน ' + names + ' ด้วยไฟล์ ' + preview.fileName, () => save('UPDATE'));
+  });
+  byId('cancel').addEventListener('click', async () => {
+    clearPreview();
+    workflow(true);
+    try {
+      await rpc('cancelPreview', session.token);
+      status('ล้างข้อมูลตัวอย่างแล้ว');
+      liveDashboard();
+    } catch (error) { status(error.message, 'error'); }
+    finally { workflow(false); }
+  });
+  byId('logout').addEventListener('click', async () => {
+    const token = session.token;
+    session = null;
+    clearPreview();
+    byId('historyTable').replaceChildren();
+    for (const id of ['logout','importCard','history']) byId(id).hidden = true;
+    byId('profile').textContent = 'กำลังออกจากระบบ…';
+    try {
+      await rpc('logout', token);
+      byId('profile').textContent = 'ออกจากระบบแอดมินแล้ว';
+    } catch (error) {
+      byId('profile').textContent = 'ล้างข้อมูลบนหน้านี้แล้ว แต่ยืนยันการปิดเซสชันบนเซิร์ฟเวอร์ไม่ได้';
+    }
+    byId('signIn').hidden = false;
+  });
+  byId('signIn').addEventListener('click', start);
+  byId('refreshHistory').addEventListener('click', loadHistory);
+  byId('choose').addEventListener('click', () => byId('file').click());
+  byId('file').addEventListener('change', event => inspectFile(event.target.files[0]));
+  for (const event of ['dragover', 'dragleave', 'drop']) byId('drop').addEventListener(event, signal => {
+    signal.preventDefault();
+    byId('drop').classList.toggle('over', event === 'dragover' && !busy);
+    if (event === 'drop') inspectFile(signal.dataTransfer.files[0]);
+  });
+  start();
+</script>
+<? } ?>
+</body>
+</html>
