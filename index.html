@@ -152,6 +152,7 @@ var CONFIG = {
   tabs:{KPI_FACT:"1295501509",RANK_FACT:"1815666960"},
   years:[2565,2566,2567,2568,2569],
   defaultYear:2569,
+  defaultAreaMetric:"POP_HDC",
   areas:["ประเทศ","เขตสุขภาพที่ 1","จังหวัดแม่ฮ่องสอน","อำเภอแม่สะเรียง"],
   colors:["#94A3B8","#0EA5E9","#14B8A6","#1D4ED8"]
 };
@@ -569,6 +570,10 @@ function refreshCategories() {
 
 function defaultChartMetric(options) {
   var trend = state.view === "trend";
+  if (!trend && state.year === CONFIG.defaultYear && state.category === "all" &&
+      options.some(function(option) { return option[0] === CONFIG.defaultAreaMetric; })) {
+    return CONFIG.defaultAreaMetric;
+  }
   var recordsFor = trend ? trendRecords : comparisonRecords;
   var best = {id:"",coverage:0,priority:-1,volume:-1};
   options.forEach(function(option) {
